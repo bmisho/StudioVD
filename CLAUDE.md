@@ -491,7 +491,8 @@ Linux dev needs: `libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindi
 ## 11. Product decisions (see `PLAN.md` §5)
 
 - Project files: `.stvd` (zip). App identifier: `com.studiovd.desktop`.
-- Simulation: steady state only (v1). Simulation drives visuals only; it never moves parts.
+- Simulation: steady state by default; an opt-in Time run steps it (Phase 17, owner 2026-12-05).
+  Simulation drives visuals only; it never moves parts.
 - Default mouse mapping: SolidWorks-style (middle-drag orbit, Ctrl+middle pan, wheel zoom).
 - Component library: model packs are download-only (never in the installer); generator code,
   simulation models and symbols ship in the app. Inserted components are copied into the

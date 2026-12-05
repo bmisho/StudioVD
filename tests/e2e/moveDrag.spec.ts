@@ -60,3 +60,38 @@ test("a dropped component slides along the ground, rises with Shift, and undoes 
   await page.keyboard.press("Control+z")
   await expect.poll(() => cubeAt(page)).toEqual(start)
 })
+
+test("R turns a single dropped component with the gizmo, in one undo step (0.3)", async ({
+  page,
+}) => {
+  test.setTimeout(90_000)
+  await waitForViewport(page)
+  await page.getByRole("tab", { name: "Library" }).click()
+  const search = page.getByRole("searchbox", { name: "Search components" })
+  await search.fill("cube 20")
+  await search.press("Enter")
+  await expect.poll(() => cubeAt(page), { timeout: 20_000 }).toHaveLength(3)
+  const partId =
+    (await page.evaluate(() => window.__STUDIOVD_VIEWPORT__?.parts() ?? []))[0]?.id ?? ""
+  const turn = () =>
+    page.evaluate((i) => window.__STUDIOVD_VIEWPORT__?.partPose(i)?.quaternion ?? null, partId)
+  const before = await turn()
+  await page.getByTestId("viewport-canvas").click({ position: { x: 5, y: 5 } })
+  const centre = await partCenter(page, partId)
+  await page.mouse.click(centre.x, centre.y) // the component, selected whole
+  await page.keyboard.press("r")
+  // Walk out from the middle until the pointer is over one of the gizmo's rings.
+  let grip: { x: number; y: number } | null = null
+  for (let d = 6; d <= 240 && !grip; d += 3) {
+    await page.mouse.move(centre.x + d, centre.y - d / 3)
+    const axis = await page.evaluate(() => window.__STUDIOVD_VIEWPORT__?.gizmoAxis() ?? null)
+    if (axis) grip = { x: centre.x + d, y: centre.y - d / 3 }
+  }
+  if (!grip) throw new Error("no rotate ring round the component")
+  await page.mouse.down()
+  for (let i = 1; i <= 12; i++) await page.mouse.move(grip.x - i * 3, grip.y + i * 5)
+  await page.mouse.up()
+  await expect.poll(turn).not.toEqual(before)
+  await page.keyboard.press("Control+z")
+  await expect.poll(turn).toEqual(before)
+})

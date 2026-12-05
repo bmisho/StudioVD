@@ -530,7 +530,7 @@ version change is offered as Replace.
 | # | Question | Decision (2026-10-09) |
 |---|---|---|
 | D1 | Target OSes | **Windows + Linux.** macOS not targeted (code stays portable, but untested) |
-| D2 | Simulation fidelity | **Steady state** for v1 |
+| D2 | Simulation fidelity | **Steady state** for v1; an opt-in Time run from Phase 17 (owner, 2026-12-05) |
 | D3 | 3D ↔ sim semantics | **Measurements in, visuals out**; sim never moves parts |
 | D4 | Default mouse mapping | **SolidWorks-style** default (assumed from "yes" to the first option); other presets selectable |
 | D5 | Project extension / app ID | **`.stvd`**, `com.studiovd.desktop` |
@@ -1609,3 +1609,59 @@ transparent materials, X-ray) and orbits the view; this phase adds what it lacks
     along the part meshes' BVH signed distance, then walks segment lengths back, ends, leads
     and waypoints pinned; `viewport/parts/partObstacles.ts`). Test mode redraws per frame and
     keeps the laid route.
+
+## Phase 17: Time, water, custom chips and electrical parts (0.3)
+
+Asked by the owner on 2026-12-05: simulate water (a two-Eurobox flood-and-drain hydroponic
+system: pump flow at height, filling, bleed holes and a standpipe), rotate one component on
+its own, a quick "chip maker" for custom blocks (voltage, current, timer, signal, state
+machine), editable electrical models, 3D models for the electrical blocks that have none, and
+a UI and performance pass. Filling, draining, timers and state machines need time, so this
+phase **lifts the "steady state only" decision (D2) for an opt-in Time run**: the steady
+solver stays the default and is unchanged; a time run steps it, and storage elements (a
+tank's level, a timer's clock, a state machine's state) integrate between steps through the
+same `state` memories relays and stalls already use.
+
+- [x] 17.1 Rotate one component: Rotate (R) shows the gizmo on a single library component
+      (Move stays drag-to-move: a translate gizmo on its middle caught the drag).
+- [ ] 17.2 Time run (core): `simulate` takes `{ time, dt }`; behaviours may integrate their
+      state over `dt`; `runTime(doc, { duration, dt, inject })` steps it and records traces
+      (chosen ports and states) at a fixed rate. Known-answer tests: an RC-like tank fill
+      against the analytic curve; a timer's period.
+- [ ] 17.3 Time run (app): Simulation › Time run (duration, step), run in the simulation
+      worker; a timeline (play, pause, scrub) that drives readouts, 3D visuals and a small
+      plot of chosen traces. Design mode only; the document is never changed by a run.
+- [ ] 17.4 Water (core models, SI, sources and confidence for every constant):
+      `fluid.tank` (open tank: floor area, height, media fill height and porosity; level is
+      state; pressure at its outlet ρgh; overflows at its rim and reports it),
+      `fluid.orifice` (n holes of diameter d, Cd 0.61, Q = n·Cd·A·√(2Δp/ρ)),
+      `fluid.standpipe` (overflow pipe: weir over its rim, orifice once drowned, the lesser),
+      `fluid.liquidPump` (a head–flow curve: max head, max flow, linear between), tube loss.
+      The existing fluid models stay as they are (pneumatic, gauge pressure).
+- [ ] 17.5 Flood-and-drain sizing in a tank's Properties: time to flood to the standpipe, the
+      level the pump holds, time to drain, the bleed-hole diameter that drains it in a target
+      time, the standpipe diameter that carries the whole pump flow below the rim (closed
+      forms and bisection over the same formulas as 17.4).
+- [ ] 17.6 Water in 3D: a binding target `fill` (a part's inside, from a level): a translucent
+      water body inside a Eurobox or tank rising with the run.
+- [ ] 17.7 Example: Help › Examples › Flood and drain (two Euroboxes, pump, tube, standpipe,
+      bleed holes, expanded clay media), with a 15-minute time run.
+- [ ] 17.8 Chip maker: Add block › New chip…: name, pins (power in, ground, digital in/out,
+      analog in/out, current sink), parameters, and a behaviour from templates (logic, timer:
+      on-delay/off-delay/astable, counter, comparator with hysteresis, state machine as a
+      table) compiled to the program language, which gains `time`, `dt` and remembered
+      values (`prev(name, start)`).
+- [ ] 17.9 Editable electrical models: "Make editable" copies a built-in block into a custom
+      block (same pins and parameters, its behaviour as a program where the program language
+      can say it); parameter presets ("My 5 mm red LED") saved per machine.
+- [ ] 17.10 3D models for schematic-only blocks: generators for an axial resistor, ceramic and
+      electrolytic capacitors, a diode, a TO-92 transistor, a DIP IC, a relay, a fuse holder, a
+      DC motor, a small pump, a buzzer; a block's Properties offer "Add 3D part" (inserted as a
+      component linked to the block), and a component's "Add to schematic" the other way.
+- [ ] 17.11 Electrical data from KiCad: KiCad 3D models carry geometry only (no electrical
+      data); a symbol (`.kicad_sym`) carries pin names and types and, when filled in, SPICE
+      fields (`Sim.Device`, `Sim.Params`). Import a symbol as a block with its pins, mapping the
+      SPICE primitives the solver has (R, C, L, D, V, I) to built-in models. Altium libraries
+      are proprietary binaries: not planned.
+- [ ] 17.12 UI audit and polish (spacing, hierarchy, empty states, focus, copy, contrast against
+      §7) and a performance pass against the 200-part target (15.3), each change measured.

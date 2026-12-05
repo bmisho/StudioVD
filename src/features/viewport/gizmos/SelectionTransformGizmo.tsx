@@ -31,14 +31,20 @@ function centreOf(parts: readonly PartId[]): Vec3 | null {
 
 /**
  * Whether a selection gets this gizmo: several items, or one group that is not a library
- * component (an assembly, an imported model's hierarchy). One part has its own gizmo; a
- * dropped component is moved by dragging it, which a gizmo on its middle would catch.
+ * component (an assembly, an imported model's hierarchy). One part has its own gizmo. A
+ * dropped component is moved by dragging it, which a move gizmo on its middle would catch, so
+ * it gets the gizmo only to rotate it (R; 0.3).
  */
-function wantsGizmo(doc: SceneDocument, selection: readonly SelectionItem[]): boolean {
+function wantsGizmo(
+  doc: SceneDocument,
+  selection: readonly SelectionItem[],
+  mode: "translate" | "rotate"
+): boolean {
   if (selection.length > 1) return true
   const [only] = selection
   if (only?.kind !== "group") return false
-  return !Object.values(doc.components).some((c) => c.groupId === only.id)
+  const component = Object.values(doc.components).some((c) => c.groupId === only.id)
+  return !component || mode === "rotate"
 }
 
 /**
@@ -59,9 +65,9 @@ export function SelectionTransformGizmo() {
 
   const moved = useMemo(() => {
     const doc = useDocumentStore.getState().doc
-    if (!designing || !wantsGizmo(doc, selection)) return []
+    if (!designing || !wantsGizmo(doc, selection, mode)) return []
     return partsOfSelection(doc, selection)
-  }, [designing, selection])
+  }, [designing, selection, mode])
   const centre = moved.length > 0 ? centreOf(moved) : null
 
   if (moved.length === 0 || !centre) return null

@@ -6,6 +6,7 @@ import { DRIVERS } from "./drivers"
 import { ELECTRICAL } from "./electrical"
 import { ELECTROMECHANICAL } from "./electromechanical"
 import { FLUID_LIGHT } from "./fluidLight"
+import { HYDRO } from "./hydro"
 import { MECHANICAL } from "./mechanical"
 import { SWITCHES } from "./switches"
 
@@ -19,6 +20,7 @@ export const MODELS: readonly ModelDef[] = [
   ...DRIVERS,
   ...MECHANICAL,
   ...FLUID_LIGHT,
+  ...HYDRO,
   ...DATA,
   ...CONTROLLERS,
 ]

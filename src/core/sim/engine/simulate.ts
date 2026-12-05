@@ -6,6 +6,7 @@ import { evaluateSignals, planSignals } from "./signals"
 import {
   asNumber,
   NOTHING_INJECTED,
+  type Clock,
   type Diagnostic,
   type Injected,
   type Reader,
@@ -23,6 +24,8 @@ export interface Previous {
   state?: Readonly<Record<string, Record<string, SignalValue>>>
   /** What bindings bring in from 3D now (PLAN 13.4). */
   injected?: Injected
+  /** A time run's step (Phase 17): blocks then advance their state over `dt`. */
+  clock?: Clock
 }
 
 type Doc = Pick<SceneDocument, "schematic" | "simulation">
@@ -30,6 +33,7 @@ type Doc = Pick<SceneDocument, "schematic" | "simulation">
 export function simulate(doc: Doc, previous: Previous = {}): SimResult {
   const injected = previous.injected ?? NOTHING_INJECTED
   const netlist = compileNetlist(doc, previous.state, injected)
+  for (const b of netlist.blocks) b.inst.clock = previous.clock
   const settings = {
     maxIterations: Math.min(doc.simulation.maxIterations, 500),
     tolerance: doc.simulation.tolerance,
@@ -84,7 +88,15 @@ export function simulate(doc: Doc, previous: Previous = {}): SimResult {
       nodes: netlist.blocks.filter((b) => b.behaviour.settle).map((b) => b.inst.node),
     })
   const flows = portFlows(netlist, x, signals)
-  return results(netlist, solution, values, flows, diagnostics, (b) => readerOf(b, flows))
+  const result = results(netlist, solution, values, flows, diagnostics, (b) => readerOf(b, flows))
+  // A time run carries each memory to the next step; the results show this one's operating
+  // point and hand the advanced memories on.
+  if (previous.clock && solution.singularRow === null) {
+    const clock = previous.clock
+    for (const b of netlist.blocks) b.behaviour.advance?.(b.inst, readerOf(b, flows), clock)
+    result.state = Object.fromEntries(netlist.blocks.map((b) => [b.inst.node, { ...b.inst.state }]))
+  }
+  return result
 }
 
 /** What each block takes at each conserved port (`node/port`), at `x`. */

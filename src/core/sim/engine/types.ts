@@ -59,6 +59,14 @@ export interface Instance {
   program?: unknown
   /** The medium at each fluid port (its circuit's). */
   media?: Readonly<Record<string, Medium>>
+  /** Where a time run is (Phase 17); absent in a steady solve. */
+  clock?: Clock | undefined
+}
+
+/** A time run's step (Phase 17): the time solved at and the step to the next, s. */
+export interface Clock {
+  time: number
+  dt: number
 }
 
 /** What a model does in the solver. Every member is optional. */
@@ -73,6 +81,12 @@ export interface Behaviour {
   evaluate?: (c: Instance, r: Reader) => Record<string, SignalValue>
   /** After a converged solve: update `state` (hysteresis); true when it changed. */
   settle?: (c: Instance, r: Reader) => boolean
+  /**
+   * Time runs only (Phase 17): after the solve at `clock.time` converged, carry `state` over
+   * `clock.dt` to the next step (a tank's level, a timer's clock). Explicit: the step reads
+   * the operating point just solved.
+   */
+  advance?: (c: Instance, r: Reader, clock: Clock) => void
   /** Ratings, stalls and other findings on the final operating point. */
   check?: (c: Instance, r: Reader) => Omit<Diagnostic, "nodes">[]
 }

@@ -5,6 +5,7 @@ import { DRIVER_BEHAVIOURS } from "./drivers"
 import { ELECTRICAL_BEHAVIOURS } from "./electrical"
 import { ELECTROMECH_BEHAVIOURS } from "./electromech"
 import { FLUID_BEHAVIOURS } from "./fluid"
+import { HYDRO_BEHAVIOURS } from "./hydro"
 import { MECHANICAL_BEHAVIOURS } from "./mechanical"
 import { programBehaviour } from "./program"
 import { SIGNAL_BEHAVIOURS } from "./signal"
@@ -18,6 +19,7 @@ export const BEHAVIOURS: Readonly<Record<string, Behaviour>> = {
   ...DRIVER_BEHAVIOURS,
   ...MECHANICAL_BEHAVIOURS,
   ...FLUID_BEHAVIOURS,
+  ...HYDRO_BEHAVIOURS,
   ...SIGNAL_BEHAVIOURS,
 }
 

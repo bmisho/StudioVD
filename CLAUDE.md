@@ -264,7 +264,11 @@ Further rules:
   in `simulation.worker.ts`, scheduled by `features/simulation` (debounced, 30 Hz while a
   gesture is open); results go to `simulationStore` (session), read through selectors that
   return the text shown, so a solve re-renders only what changed. gmin is on every net:
-  known-answer tests allow for it (about nV on a kΩ divider).
+  known-answer tests allow for it (about nV on a kΩ divider). Time runs (Phase 17,
+  `engine/timeRun.ts`) step that same solve with a `clock`; after each converged step a
+  behaviour's `advance` carries its `state` over `dt` (explicit). Water (`core/sim/hydro.ts`)
+  is gauge pressure and mass flow like the rest of the fluid domain: a tank's level is state,
+  its bottom holds ρ·g·level, holes and standpipes are the textbook orifice and weir laws.
 - Bindings (Phase 13): 3D → solver goes through `core/bindings/sample.ts` at the poses drawn
   now (part objects in test mode); the solver's results come back as `simVisualStore` entries
   that each part's overlays read (glow, tint, arrows, labels, ghosts: overlays like the

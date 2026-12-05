@@ -42,6 +42,9 @@ const SYMBOLS: Readonly<Record<string, string>> = {
   valve: "M0 12h10M30 12h10M10 5v14l20-14v14z",
   checkValve: "M0 12h14M14 4v16M14 4l12 8-12 8M18 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M28 12h12",
   cylinder: "M2 6h24v12h-24zM14 6v12M14 12h24",
+  tank: "M8 2v20h24v-20M8 13h24M11 17h4M19 17h4M27 17h2M0 2h8M32 22h8",
+  orifice: "M0 12h40M18 2v7M18 15v7M22 2v7M22 15v7",
+  standpipe: "M4 22h32M17 22v-18M23 22v-18M14 4h3M23 4h3M0 14h17M23 14h17",
   emitter:
     "M14 12a6 6 0 1 0 12 0a6 6 0 1 0-12 0M20 1v3M20 20v3M9 12h3M28 12h3M13 5l2 2M27 5l-2 2M13 19l2-2M27 19l-2-2",
   lightSensor: "M18 7h16v10h-16zM4 2l9 6M13 8h-4M13 8l-1-4M4 10l9 6M13 16h-4M13 16l-1-4",

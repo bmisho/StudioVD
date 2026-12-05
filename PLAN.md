@@ -1631,7 +1631,7 @@ same `state` memories relays and stalls already use.
 - [ ] 17.3 Time run (app): Simulation › Time run (duration, step), run in the simulation
       worker; a timeline (play, pause, scrub) that drives readouts, 3D visuals and a small
       plot of chosen traces. Design mode only; the document is never changed by a run.
-- [ ] 17.4 Water (core models, SI, sources and confidence for every constant):
+- [x] 17.4 Water (core models, SI, sources and confidence for every constant):
       `fluid.tank` (open tank: floor area, height, media fill height and porosity; level is
       state; pressure at its outlet ρgh; overflows at its rim and reports it),
       `fluid.orifice` (n holes of diameter d, Cd 0.61, Q = n·Cd·A·√(2Δp/ρ)),

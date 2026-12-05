@@ -36,7 +36,7 @@ export function restrictionFlow(c: number, medium: Medium, pa: number, pb: numbe
 }
 
 /** A two-port law by its own finite-difference slope (laws here are smooth enough). */
-function nonlinear(
+export function nonlinear(
   s: Parameters<NonNullable<Behaviour["stamp"]>>[0],
   a: string,
   b: string,

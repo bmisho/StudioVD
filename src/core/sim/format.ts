@@ -33,3 +33,11 @@ export const signalText = (v: number | boolean | string | undefined, unit = ""):
       : typeof v === "string"
         ? v
         : quantity(v, unit)
+
+/** A time of a run as a clock: "0:45", "12:30", "1:02:05" (h:mm:ss past an hour). */
+export function clockText(seconds: number): string {
+  const total = Math.max(0, Math.round(seconds))
+  const [h, m, s] = [Math.floor(total / 3600), Math.floor((total % 3600) / 60), total % 60]
+  const two = (n: number) => String(n).padStart(2, "0")
+  return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`
+}

@@ -3,6 +3,7 @@ import { createEmptyDocument } from "@/core/schema"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { DEFAULT_PREFERENCES, usePreferencesStore } from "@/store/preferences/preferencesStore"
 import { endAnchorTarget } from "@/store/session/anchorTargetStore"
+import { useTimeRunStore } from "@/store/session/timeRunStore"
 import { initialSessionState, useSessionStore } from "@/store/session/sessionStore"
 
 /** Resets the app-wide singleton stores between component tests. */
@@ -12,4 +13,5 @@ export function resetStores(): void {
   useSessionStore.setState({ ...initialSessionState })
   usePreferencesStore.setState({ ...DEFAULT_PREFERENCES })
   endAnchorTarget()
+  useTimeRunStore.getState().close()
 }

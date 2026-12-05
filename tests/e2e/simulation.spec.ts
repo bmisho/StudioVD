@@ -74,3 +74,39 @@ test("a circuit without ground says what to add", async ({ page }) => {
   await page.getByRole("button", { name: "Results" }).click()
   await expect(page.getByRole("list", { name: "Findings" })).toContainText("add a Ground block")
 })
+
+test("a time run drains a tank through its holes, played back on the timeline (Phase 17)", async ({
+  page,
+}) => {
+  test.setTimeout(90_000)
+  await page.getByRole("button", { name: "Maximize Schematic" }).click()
+  await addBlock(page, "Open tank")
+  await addBlock(page, "Holes")
+  await wire(page, port(page, "Open tank 1", "bottom"), port(page, "Holes 1", "a"))
+  await wire(page, port(page, "Holes 1", "b"), port(page, "Open tank 1", "vent"))
+  await block(page, "Open tank 1").click()
+  const props = page.getByRole("complementary", { name: "Properties" })
+  const level = props.getByRole("textbox", { name: /Level at the start/ })
+  await level.fill("0.15")
+  await level.press("Enter")
+
+  await page.getByRole("button", { name: "Time run" }).click()
+  await page.getByRole("textbox", { name: "Run for (minutes)" }).fill("10")
+  await page.getByRole("button", { name: "Run", exact: true }).click()
+  const timeline = page.getByRole("region", { name: "Time run" })
+  await expect(timeline.getByRole("slider", { name: "Time" })).toBeVisible({ timeout: 30_000 })
+  const values = timeline.getByRole("list", { name: "Values now" })
+  await expect(values).toContainText("Open tank 1 level")
+  const mm = async () => {
+    const text = (await values.locator("li").first().textContent()) ?? ""
+    const m = /([\d.]+)\s*(m|mm)\s*$/.exec(text)
+    return m ? Number(m[1]) * (m[2] === "m" ? 1000 : 1) : NaN
+  }
+  const start = await mm()
+  expect(start).toBeCloseTo(150, 0)
+  await timeline.getByRole("slider", { name: "Time" }).press("End")
+  await expect.poll(mm).toBeLessThan(start - 10) // drained a good part over ten minutes
+  await expect(timeline).toContainText("10:00 / 10:00")
+  await timeline.getByRole("button", { name: "Close the time run" }).click()
+  await expect(timeline).toBeHidden()
+})

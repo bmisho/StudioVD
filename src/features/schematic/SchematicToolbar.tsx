@@ -1,6 +1,7 @@
 import { Box } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ResultsButton } from "@/features/simulation/ResultsButton"
+import { TimeRunButton } from "@/features/simulation/TimeRunButton"
 import { AddBlockMenu } from "./AddBlockMenu"
 
 /** Above the schematic: add a built-in block or a new black box. */
@@ -25,6 +26,7 @@ export function SchematicToolbar({
         Black box
       </Button>
       <ResultsButton />
+      <TimeRunButton />
     </div>
   )
 }

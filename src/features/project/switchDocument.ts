@@ -1,4 +1,5 @@
 import type { SceneDocument } from "@/core/schema"
+import { cancelTimeRun } from "@/features/simulation/timeRunService"
 import type { ProjectDeps } from "./projectDeps"
 
 /**
@@ -11,6 +12,7 @@ export function switchDocument(deps: ProjectDeps, doc: SceneDocument, saved: boo
   deps.document.getState().replaceDocument(doc)
   deps.history.clear()
   deps.session.getState().resetForDocument()
+  cancelTimeRun() // a time run belongs to the document it ran
   deps.retainAssets(new Set([...Object.keys(doc.assets), ...Object.keys(doc.textures)]))
   deps.fitAll()
 }

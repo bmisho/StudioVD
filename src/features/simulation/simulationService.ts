@@ -2,6 +2,7 @@ import { useDocumentStore } from "@/store/document/documentStore"
 import { documentHistory } from "@/store/document/history"
 import { useSessionStore, type SimStatus } from "@/store/session/sessionStore"
 import { useSimulationStore } from "@/store/session/simulationStore"
+import { useTimeRunStore } from "@/store/session/timeRunStore"
 import type { SimResult } from "@/core/sim/engine/results"
 import type { SimulationReply, SimulationRequest } from "@/workers/simulationProtocol"
 import { NO_VISUALS, visualsOf } from "@/core/bindings/visuals"
@@ -53,7 +54,9 @@ export function startSimulation(): () => void {
     worker.onmessage = (event: MessageEvent<SimulationReply>) => {
       const reply = event.data
       if (reply.id !== nextId) return // a newer request is on its way
-      if (reply.ok) {
+      // While a time run is open its samples are what the views show (Phase 17).
+      if (useTimeRunStore.getState().status !== "idle") return settle()
+      if (reply.ok && "result" in reply) {
         state = reply.result.state
         const { doc } = useDocumentStore.getState()
         useSimulationStore
@@ -107,10 +110,15 @@ export function startSimulation(): () => void {
       scheduler.changed(documentHistory.isInGesture())
   })
   const stopLive = watchLiveBindings(() => scheduler.changed(true))
+  // Closing a time run's timeline brings the live operating point back.
+  const stopRun = useTimeRunStore.subscribe((s, prev) => {
+    if (s.status === "idle" && prev.status !== "idle") scheduler.changed(false)
+  })
   scheduler.changed(false)
   return () => {
     unsubscribe()
     stopLive()
+    stopRun()
     scheduler.dispose()
     if (slow !== null) clearTimeout(slow)
     worker?.terminate()

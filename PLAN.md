@@ -1624,11 +1624,11 @@ same `state` memories relays and stalls already use.
 
 - [x] 17.1 Rotate one component: Rotate (R) shows the gizmo on a single library component
       (Move stays drag-to-move: a translate gizmo on its middle caught the drag).
-- [ ] 17.2 Time run (core): `simulate` takes `{ time, dt }`; behaviours may integrate their
+- [x] 17.2 Time run (core): `simulate` takes `{ time, dt }`; behaviours may integrate their
       state over `dt`; `runTime(doc, { duration, dt, inject })` steps it and records traces
       (chosen ports and states) at a fixed rate. Known-answer tests: an RC-like tank fill
       against the analytic curve; a timer's period.
-- [ ] 17.3 Time run (app): Simulation › Time run (duration, step), run in the simulation
+- [x] 17.3 Time run (app): Simulation › Time run (duration, step), run in the simulation
       worker; a timeline (play, pause, scrub) that drives readouts, 3D visuals and a small
       plot of chosen traces. Design mode only; the document is never changed by a run.
 - [x] 17.4 Water (core models, SI, sources and confidence for every constant):

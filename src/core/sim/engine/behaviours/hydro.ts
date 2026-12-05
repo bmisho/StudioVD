@@ -1,4 +1,3 @@
-import type { Medium } from "@/core/schema"
 import {
   G,
   levelAt,

@@ -17,6 +17,14 @@ const mode = (c: Instance) => String(c.state.mode ?? "off")
 /** The least input it runs from; a floor keeps the input's law finite with none set. */
 const inputFloor = (c: Instance) => Math.max(num(c, "vinMin"), 0.1)
 
+/**
+ * Where the input counts as collapsed: under the least input, or under half its unloaded voltage
+ * (`open`). Behind a resistance, constant power has its working answer above that half; the one
+ * below is where no real converter stays.
+ */
+const knee = (c: Instance) => Math.max(inputFloor(c), Number(c.state.open ?? 0) / 2)
+const ENOUGH = 1 - 1e-6
+
 /** What the output is held at, and how that moves with the input. */
 function target(c: Instance, vin: number): { v: number; slope: number } {
   const set = num(c, "vout")
@@ -27,11 +35,11 @@ function target(c: Instance, vin: number): { v: number; slope: number } {
 }
 
 /**
- * Input current for the power leaving the output. Below the least input it falls with the
+ * Input current for the power leaving the output. Below the knee it falls with the
  * voltage instead of rising, so an overloaded source settles low (then `off`), never nowhere.
  */
 function inputCurrent(s: Stamper, c: Instance, vin: number): void {
-  const vm = inputFloor(c)
+  const vm = knee(c)
   const eff = num(c, "efficiency")
   const vo = s.e("out") - s.e("gnd")
   const delivers = -s.x(0)
@@ -63,8 +71,9 @@ const outputOf = (r: Pick<Reader, "e">) => r.e("out") - r.e("gnd")
 function nextMode(c: Instance, r: Reader): string {
   const vin = inputOf(r)
   const now = mode(c)
-  if (now === "off") return vin >= inputFloor(c) && Number(c.state.trips ?? 0) < 2 ? "on" : "off"
-  if (vin < inputFloor(c)) return "off"
+  if (now === "off")
+    return vin >= inputFloor(c) * ENOUGH && Number(c.state.trips ?? 0) < 2 ? "on" : "off"
+  if (vin < knee(c) * ENOUGH) return "off"
   const [v, held] = [outputOf(r), target(c, vin).v]
   if (now === "limited") return v > held ? "on" : now
   if (now === "blocked") return v < held ? "on" : now
@@ -104,6 +113,7 @@ export const converter: Behaviour = {
     const next = nextMode(c, r)
     if (next === was) return false
     c.state.mode = next
+    if (was === "off") c.state.open = inputOf(r)
     // It starts, pulls its source down and stops: twice is enough to know it cannot run.
     if (next === "off") {
       c.state.trips = Number(c.state.trips ?? 0) + 1
@@ -117,12 +127,13 @@ export const converter: Behaviour = {
       found.push({ code, severity: "warning", message: `${c.label}: ${message}` })
     const [vin, vout, set] = [inputOf(r), outputOf(r), num(c, "vout")]
     const [low, high] = [num(c, "vinMin"), num(c, "vinMax")]
+    const sag = Number(c.state.sag)
     if (Number(c.state.trips ?? 0) >= 2)
       add(
         "converter-off",
-        `cannot run its load, which pulls the input down to ${Number(c.state.sag).toPrecision(3)} V (it needs ${low.toPrecision(3)} V).`
+        `cannot run its load, which pulls the input down to ${sag.toPrecision(3)} V${sag < low ? ` (it needs ${low.toPrecision(3)} V)` : ""}.`
       )
-    else if (vin < low && vin > 0.1)
+    else if (vin < low * ENOUGH && vin > 0.1)
       add(
         "converter-off",
         `input ${vin.toPrecision(3)} V is below the ${low.toPrecision(3)} V it needs.`

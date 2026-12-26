@@ -59,6 +59,39 @@ describe("switching converter (PLAN 19.1)", () => {
     expect(again.vin.effort).toBeCloseTo(first.vin.effort, 9)
   })
 
+  it("a stalled servo behind it runs whenever a working point exists (hand-solved)", () => {
+    const [vout, eff, stall] = [5, 0.9, 1.01]
+    const grid = [4.6, 5, 6, 7.5, 9, 12].flatMap((emf) =>
+      [0.1, 0.5, 1, 1.5, 2].flatMap((rs) => [0, 4.5].map((vinMin) => ({ emf, rs, vinMin })))
+    )
+    for (const { emf, rs, vinMin } of grid) {
+      const b = schematic()
+      const bat = b.block("electrical.battery@1", { emf, rInternal: rs })
+      const conv = b.block("electrical.converter@1", {
+        topology: "buck-boost",
+        vinMin,
+        quiescent: 0,
+        efficiency: eff,
+      })
+      const servo = b.block("electromech.servo@1")
+      const gnd = b.block("electrical.ground@1")
+      const frame = b.block("mechanical.groundRotational@1")
+      b.wire(bat, "neg", gnd, "gnd")
+      b.wire(bat, "pos", conv, "vin")
+      b.wire(conv, "gnd", gnd, "gnd")
+      b.wire(conv, "out", servo, "pos")
+      b.wire(servo, "neg", gnd, "gnd")
+      b.wire(servo, "frame", frame, "frame")
+      const r = simulate(b.doc, { stalled: true })
+      const root = Math.sqrt(emf * emf - (4 * rs * vout * stall) / eff) // NaN: no answer
+      const works = (emf + root) / 2 >= vinMin
+      const at = `${emf} V behind ${rs} Ω, needs ${vinMin} V`
+      expect(r.converged, at).toBe(true)
+      expect(codes(r), at).toEqual(works ? [] : ["converter-off"])
+      if (works) expect(r.ports[`${conv}/vin`]?.effort, at).toBeCloseTo((emf + root) / 2, 4)
+    }
+  })
+
   it("says when the source cannot carry it, whatever state it starts from", () => {
     const c = converted({ emf: 6, rInternal: 5 }, ideal, 5)
     for (const state of [undefined, { [c.conv]: { mode: "on" } }]) {

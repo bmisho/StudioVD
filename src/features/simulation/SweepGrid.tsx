@@ -25,6 +25,11 @@ export function SweepGrid({ sweep, names }: { sweep: Sweep; names: readonly stri
       <p role="status">
         {count("pass")} pass · {count("marginal")} marginal · {count("fail")} fail
       </p>
+      <p className="min-h-8" aria-live="polite">
+        {picked
+          ? `${LOOK[picked.verdict].name} at ${picked.values.map(formatSi).join(", ")}: ${why(picked)}`
+          : "Pick a point to see why."}
+      </p>
       <div className="max-h-72 overflow-auto rounded-md border border-border">
         <table className="tabular-nums" aria-label="Verdicts">
           <caption className="p-1 text-left text-muted-foreground">
@@ -78,11 +83,6 @@ export function SweepGrid({ sweep, names }: { sweep: Sweep; names: readonly stri
           </tbody>
         </table>
       </div>
-      <p className="min-h-8" aria-live="polite">
-        {picked
-          ? `${LOOK[picked.verdict].name} at ${picked.values.map(formatSi).join(", ")}: ${why(picked)}`
-          : "Pick a point to see why."}
-      </p>
     </section>
   )
 }

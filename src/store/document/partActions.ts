@@ -2,6 +2,7 @@ import type { Draft } from "immer"
 import { nestsTooDeep } from "@/core/scene/groupNesting"
 import { commonParent, topLevelItems } from "@/core/scene/partOps"
 import type { SelectionRef } from "@/core/scene/selection"
+import { deepEqual } from "@/core/util/deepEqual"
 import {
   type ColliderKind,
   type AnchorId,
@@ -99,7 +100,7 @@ export function partActions(set: Set): PartActions {
       const kept = Object.entries(parsed.data).filter(([, v]) => v !== undefined)
       const next = kept.length > 0 ? (Object.fromEntries(kept) as PartBom) : undefined
       each([id], (part) => {
-        if (JSON.stringify(part.bom) === JSON.stringify(next)) return
+        if (deepEqual(part.bom, next)) return
         if (next) part.bom = next
         else delete part.bom
       })

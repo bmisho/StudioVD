@@ -44,6 +44,8 @@ export function AppMenuBar() {
               <CommandMenuItem id="file.exportSchematicPng" />
               <MenubarSeparator />
               <CommandMenuItem id="file.exportCutList" />
+              <CommandMenuItem id="file.exportBomCsv" />
+              <CommandMenuItem id="file.exportBomMarkdown" />
             </MenubarSubContent>
           </MenubarSub>
           <MenubarSeparator />
@@ -93,6 +95,7 @@ export function AppMenuBar() {
           <CommandMenuItem id="view.toggleProjection" />
           <CommandMenuItem id="view.selectionAnchors" />
           <CommandMenuItem id="view.centreOfGravity" />
+          <CommandMenuItem id="view.billOfMaterials" />
           <MenubarSub>
             <MenubarSubTrigger>Display Style</MenubarSubTrigger>
             <MenubarSubContent>

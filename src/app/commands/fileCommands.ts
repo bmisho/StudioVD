@@ -91,6 +91,16 @@ export function fileCommands(deps: CommandDeps): Command[] {
       label: "Cable Cut List (.csv)…",
       run: backendCommand(deps, "Export cut list", backend.exportCutList),
     },
+    {
+      id: "file.exportBomCsv",
+      label: "Bill of Materials (.csv)…",
+      run: backendCommand(deps, "Export bill of materials", () => backend.exportBom("csv")),
+    },
+    {
+      id: "file.exportBomMarkdown",
+      label: "Bill of Materials Report (.md)…",
+      run: backendCommand(deps, "Export bill of materials", () => backend.exportBom("md")),
+    },
     { id: "file.exit", label: "Exit", run: backendCommand(deps, "Exit", backend.closeWindow) },
   ]
 }

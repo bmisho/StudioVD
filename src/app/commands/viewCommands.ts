@@ -45,6 +45,11 @@ export function viewCommands({
       isChecked: () => useMassViewStore.getState().showCog,
     },
     {
+      id: "view.billOfMaterials",
+      label: "Bill of Materials…",
+      run: () => openDialog("bom"),
+    },
+    {
       id: "view.toggleSplit",
       label: "Stack 3D and Schematic Vertically",
       run: () => s().toggleSplitOrientation(),

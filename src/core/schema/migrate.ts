@@ -14,6 +14,8 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   1: (doc) => ({ doc: { ...doc, connectors: {} } }),
   /** v2 → v3 (Phase 16): cables join the connectors; a v2 file has none, so nothing changes. */
   2: (doc) => ({ doc }),
+  /** v3 → v4 (Phase 18): parts may carry a `bom` record; a v3 file has none. */
+  3: (doc) => ({ doc }),
 }
 
 export type MigrateResult =

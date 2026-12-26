@@ -21,8 +21,10 @@ fn export_extension(format: &str) -> AppResult<&'static str> {
         "png" => Ok("png"),
         // The cable cut list (PLAN 16.3).
         "csv" => Ok("csv"),
+        // The bill of materials report (PLAN 18.5).
+        "md" => Ok("md"),
         other => Err(AppError::InvalidInput(format!(
-            "Unsupported export format '{other}' (expected glb, stl, svg, png or csv)."
+            "Unsupported export format '{other}' (expected glb, stl, svg, png, csv or md)."
         ))),
     }
 }
@@ -115,6 +117,7 @@ mod tests {
         assert_eq!(export_extension("svg").expect("svg"), "svg");
         assert_eq!(export_extension("png").expect("png"), "png");
         assert_eq!(export_extension("csv").expect("csv"), "csv");
+        assert_eq!(export_extension("md").expect("md"), "md");
         assert_eq!(export_extension("obj").unwrap_err().kind(), "invalidInput");
     }
 

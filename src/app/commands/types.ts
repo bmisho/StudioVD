@@ -21,6 +21,8 @@ export type CommandId =
   | "file.exportSchematicSvg"
   | "file.exportSchematicPng"
   | "file.exportCutList"
+  | "file.exportBomCsv"
+  | "file.exportBomMarkdown"
   | "file.exit"
   | "edit.undo"
   | "edit.redo"
@@ -43,6 +45,8 @@ export type CommandId =
   | "view.showAll"
   | "view.isolate"
   | "view.selectionAnchors"
+  | "view.centreOfGravity"
+  | "view.billOfMaterials"
   | "part.toggleGrounded"
   | "transform.translate"
   | "transform.rotate"
@@ -95,6 +99,8 @@ export interface Backend {
   exportScene: (format: "glb" | "stl") => Promise<Result<void>>
   exportSchematic: (format: "svg" | "png") => Promise<Result<void>>
   exportCutList: () => Promise<Result<void>>
+  /** The bill of materials as a CSV or a Markdown report (PLAN 18.5). */
+  exportBom: (format: "csv" | "md") => Promise<Result<void>>
   /** Help › Examples (PLAN 13.5): a new project with an example built in it. */
   openExample: (id: ExampleId) => Promise<void>
   /** Opens Save as component for these parts (PLAN 9.7). */

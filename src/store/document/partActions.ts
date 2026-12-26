@@ -2,6 +2,7 @@ import type { Draft } from "immer"
 import { nestsTooDeep } from "@/core/scene/groupNesting"
 import { commonParent, topLevelItems } from "@/core/scene/partOps"
 import type { SelectionRef } from "@/core/scene/selection"
+import { deepEqual } from "@/core/util/deepEqual"
 import {
   type ColliderKind,
   type AnchorId,
@@ -13,6 +14,8 @@ import {
   type GroupId,
   type MateId,
   type NodeId,
+  type PartBom,
+  PartBomSchema,
   type PartId,
   type Pose,
   type SceneDocument,
@@ -27,6 +30,8 @@ export interface PartActions {
   setPartsGrounded: (ids: readonly PartId[], grounded: boolean) => void
   /** How the parts collide in test mode (PLAN 10.2). */
   setPartsCollider: (ids: readonly PartId[], collider: ColliderKind) => void
+  /** A part's BOM record (PLAN 18.3); an empty one removes it, an invalid one is ignored. */
+  setPartBom: (id: PartId, bom: PartBom | undefined) => void
   /** Deletes parts with their anchors, mates, couplings, bindings and unused assets. */
   deleteParts: (ids: readonly PartId[]) => void
   /**
@@ -87,6 +92,19 @@ export function partActions(set: Set): PartActions {
       each(ids, (part) => {
         if (part.collider !== collider) part.collider = collider
       }),
+
+    setPartBom: (id, bom) => {
+      const parsed = PartBomSchema.safeParse(bom ?? {})
+      if (!parsed.success) return
+      // `{ vendor: undefined }` is a field left out, not one stored.
+      const kept = Object.entries(parsed.data).filter(([, v]) => v !== undefined)
+      const next = kept.length > 0 ? (Object.fromEntries(kept) as PartBom) : undefined
+      each([id], (part) => {
+        if (deepEqual(part.bom, next)) return
+        if (next) part.bom = next
+        else delete part.bom
+      })
+    },
 
     deleteParts: (ids) => set((s) => removeParts(s.doc, ids)),
 

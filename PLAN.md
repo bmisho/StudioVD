@@ -1665,3 +1665,57 @@ same `state` memories relays and stalls already use.
       are proprietary binaries: not planned.
 - [ ] 17.12 UI audit and polish (spacing, hierarchy, empty states, focus, copy, contrast against
       §7) and a performance pass against the 200-part target (15.3), each change measured.
+
+## Phase 18: Engineering summary: mass, centre of gravity, BOM (0.3)
+
+Approved by the owner on 2026-12-21, from an upgrade specification another AI wrote for them
+("mechatronic digital twin"). The audit of that specification against StudioVD (which items
+exist, which are partial, which conflict with D2/D3 and the offline rules, and why some are
+reshaped or dropped) is the owner's plan document; its phase 17 is this phase, renumbered
+because Phase 17 above was planned in the meantime. Its later phases (electrical checks and
+sweeps, thermal, motors moving parts in a time run, motion and cable checks, DFM and assembly,
+firmware) each need their own approval. Nothing here changes the solver or the physics.
+
+- [x] 18.1 Mass properties (pure, `core/physics/massSummary.ts`): for a set of parts, the
+      total mass, centre of gravity (world mm) and inertia tensor about it (kg·mm²), with the
+      principal moments and axes (`eigen3.ts`). Each part's mass is the one physics uses
+      (override, else density × closed-mesh volume, else its box); its inertia is the exact
+      polyhedral one of its closed mesh at unit density scaled to that mass (signed
+      tetrahedra, `core/geometry/inertia.ts`), else a solid box of its bounds, and the summary
+      says which parts were estimated and why (open mesh, mass override, mesh not loaded).
+      Known answers: a box, a cylinder, two offset boxes (parallel axis).
+- [x] 18.2 Mass properties in the app: the inspector shows them for the selection, or for the
+      whole assembly when nothing is selected (mass in g/kg, CoG, principal moments,
+      estimated parts named); View › Show Centre of Gravity draws a CoG marker and the
+      principal axes as an overlay (never picked, never in bounds or exports).
+- [x] 18.3 Part BOM fields (scene.json **v4**): optional `bom` on a part: part number/SKU,
+      vendor, unit cost and its currency, lead time (days), make or buy method (3D print FDM,
+      3D print SLA, CNC, laser cut, sheet metal, off the shelf, other) and a note. v3 → v4
+      migration (no change to v3 content) with a frozen v3 fixture. Edited in the Part
+      inspector, one undo entry per field edit; a library component's parts may be edited too.
+      The chip maker (17.8) may add its optional BlockDef field in the same v4.
+- [x] 18.4 Bill of materials (pure, `core/project/bom.ts`): parts grouped by what makes them
+      the same (asset, material, BOM fields, name), with quantity, mass each and total, cost
+      each and total, lead time; totals: mass, cost per currency (never summed across
+      currencies), longest lead time and the item behind it; cables from the existing cut
+      list. Shown in a Bill of materials dialog (View › Bill of Materials…).
+- [x] 18.5 Export: File › Export › Bill of materials as CSV, or as a Markdown report (BOM,
+      totals, mass properties, cable cut list). Rust's export command gains `md`.
+- [x] 18.6 Materials: PETG and a carbon-fibre-filled filament preset, each density with its
+      source and confidence like the others (`docs/research/materials.json` updated).
+- [x] 18.7 Support polygon: for an assembly standing on the ground plane (y = 0), the convex
+      hull of the part vertices within 0.5 mm of it, the CoG projected onto the ground, the
+      static margin (distance from that point to the nearest hull edge, negative outside) and
+      the tilt angle that would tip it (atan(margin / CoG height)); drawn with the CoG marker.
+- [x] 18.8 Tests: known answers above, the v3 fixture, BOM grouping and totals, CSV escaping,
+      Markdown report, contract round trip of the BOM edit; E2E: edit a part's BOM fields,
+      export the BOM, see the CoG marker. Lint, typecheck, unit, cargo, E2E, build.
+As built (2026-12-26): `partMass.ts` is the one mass rule for test mode and the summary;
+`assetInertia.ts` keeps each loaded geometry's unit inertia. The inspector's Mass properties
+section covers the selected parts and groups, or every visible part; its "Show in 3D" switch and
+View › Show Centre of Gravity share `massViewStore` (session; not drawn in test mode). Contacts
+use box corners until a mesh is loaded (`groundContacts.ts`). The BOM lists hidden parts too; the
+report's mass properties are the visible parts'. Costs accept a decimal comma, and a blank field
+removes its value. PETG 1270 kg/m³ (high), PETG-CF 1250 kg/m³ (medium; 1230-1250 published).
+
+- [ ] ⛔ 18.9 **User approval**

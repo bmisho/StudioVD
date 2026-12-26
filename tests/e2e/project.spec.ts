@@ -39,7 +39,7 @@ async function importSample(page: Page) {
 const emptyScene = (name: string) =>
   JSON.stringify({
     format: "studiovd",
-    schemaVersion: 3,
+    schemaVersion: 4,
     appVersion: "0.1.0",
     units: { length: "mm" },
     project: { name },

@@ -269,6 +269,11 @@ Further rules:
   behaviour's `advance` carries its `state` over `dt` (explicit). Water (`core/sim/hydro.ts`)
   is gauge pressure and mass flow like the rest of the fluid domain: a tank's level is state,
   its bottom holds ρ·g·level, holes and standpipes are the textbook orifice and weir laws.
+- Chips (Phase 17.8, scene.json v4): a black box with `chip` pin kinds. A pin's circuit law is
+  `core/sim/chip/pinLaws.ts`, with derivatives, never the program; the program sets what a pin
+  drives (`set:<pin>`). `prev` reads memory frozen for the solve, committed by `advance` (Time
+  run) or `settle` (steady) in `programCore.ts`. The dialog's templates and state table compile
+  to `behaviour`, which is what runs; edits are pure steps on a draft (`chip/draft.ts`).
 - Bindings (Phase 13): 3D → solver goes through `core/bindings/sample.ts` at the poses drawn
   now (part objects in test mode); the solver's results come back as `simVisualStore` entries
   that each part's overlays read (glow, tint, arrows, labels, ghosts: overlays like the

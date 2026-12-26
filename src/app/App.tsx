@@ -4,6 +4,7 @@ import { ImportDialog } from "@/features/import/ImportDialog"
 import { DragGhost } from "@/features/library/DragGhost"
 import { CreditsDialog } from "@/features/library/CreditsDialog"
 import { BlockEditorDialog } from "@/features/schematic/editor/BlockEditorDialog"
+import { ChipMakerDialog } from "@/features/schematic/chipMaker/ChipMakerDialog"
 import { SimulationRunner } from "@/features/simulation/SimulationRunner"
 import { BindingDialog } from "@/features/bindings/BindingDialog"
 import { InstallPackDialog } from "@/features/library/InstallPackDialog"
@@ -52,6 +53,7 @@ export function App() {
       <ImportDialog />
       <CreditsDialog />
       <BlockEditorDialog />
+      <ChipMakerDialog />
       <SimulationRunner />
       <BindingDialog />
       <InstallPackDialog />

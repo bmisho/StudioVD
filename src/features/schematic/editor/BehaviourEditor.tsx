@@ -14,7 +14,7 @@ export function BehaviourEditor({
   onChange,
 }: {
   value: string
-  def: Pick<BlockDef, "ports" | "params">
+  def: Pick<BlockDef, "ports" | "params" | "chip">
   onChange: (value: string) => void
 }) {
   const id = useId()
@@ -56,7 +56,9 @@ export function BehaviourEditor({
         One <code>name = expression</code> per line. Reads:{" "}
         <code>{names.inputs.join(", ") || "none"}</code>. Sets:{" "}
         <code>{names.outputs.join(", ") || "none"}</code>. Operators + − * / % ^, comparisons, && ||
-        !, <code>a ? b : c</code>; functions {FUNCTION_LIST}; PI, E. {value.length}/
+        !, <code>a ? b : c</code>; functions {FUNCTION_LIST}; PI, E. A Time run gives{" "}
+        <code>time</code> and <code>dt</code> (s); <code>prev(name, start)</code> is a value one
+        step ago, <code>rises(name)</code> and <code>falls(name)</code> its changes. {value.length}/
         {MAX_BEHAVIOUR_CHARS} characters.
       </p>
     </div>

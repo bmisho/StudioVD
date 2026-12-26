@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button"
 import type { NodeId } from "@/core/schema"
 import { findModel } from "@/core/sim/models/registry"
 import { useDocumentStore } from "@/store/document/documentStore"
+import { useChipMakerStore } from "@/store/session/chipMakerStore"
 import { useSessionStore } from "@/store/session/sessionStore"
 import { NameField } from "./NameField"
 import { BindingsSection } from "./BindingsSection"
@@ -21,6 +22,7 @@ export function NodeProperties({ id }: { id: NodeId }) {
   })
   const rename = useDocumentStore((s) => s.renameNode)
   const editBlock = useSessionStore((s) => s.openBlockEditor)
+  const editChip = useChipMakerStore((s) => s.open)
   if (label === undefined || !def) return null
   const model = def.simModel !== undefined ? findModel(def.simModel) : undefined
   const editable = def.simModel === undefined || def.behaviour !== undefined
@@ -42,9 +44,9 @@ export function NodeProperties({ id }: { id: NodeId }) {
             size="sm"
             variant="outline"
             className="mt-1 h-7 self-start text-xs"
-            onClick={() => editBlock(def.id)}
+            onClick={() => (def.chip ? editChip({ def: def.id }) : editBlock(def.id))}
           >
-            {def.simModel === undefined ? "Edit block…" : "Edit program…"}
+            {def.chip ? "Edit chip…" : def.simModel === undefined ? "Edit block…" : "Edit program…"}
           </Button>
         )}
       </div>

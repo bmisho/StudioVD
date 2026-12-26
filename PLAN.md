@@ -1646,11 +1646,23 @@ same `state` memories relays and stalls already use.
       water body inside a Eurobox or tank rising with the run.
 - [ ] 17.7 Example: Help › Examples › Flood and drain (two Euroboxes, pump, tube, standpipe,
       bleed holes, expanded clay media), with a 15-minute time run.
-- [ ] 17.8 Chip maker: Add block › New chip…: name, pins (power in, ground, digital in/out,
+- [x] 17.8 Chip maker: Add block › New chip…: name, pins (power in, ground, digital in/out,
       analog in/out, current sink), parameters, and a behaviour from templates (logic, timer:
       on-delay/off-delay/astable, counter, comparator with hysteresis, state machine as a
       table) compiled to the program language, which gains `time`, `dt` and remembered
-      values (`prev(name, start)`).
+      values (`prev(name, start)`). As built (owner, 2026-12-26: pins drive the circuit): a
+      chip is a black box with `BlockDef.chip` (scene.json v4, shared with Phase 18): each
+      electrical pin has a kind (power in, ground, digital in/out, analog in/out, current
+      sink) whose circuit law and derivatives are stamped (`core/sim/chip/pinLaws.ts`) and
+      whose ratings are checked (brownout, over-voltage, over-current, clipping, compliance);
+      outputs draw what they source from their power pin. Templates: on-delay, off-delay,
+      oscillator, toggle, counter, comparator, voltage regulator, constant-current driver; a
+      state machine is a table. All compile to the program (`compile.ts`), which also has
+      `rises(name)` and `falls(name)`. Remembered values commit once per step of a Time run,
+      or once per re-solve without one, so delays move only in a run. Renamed pins keep their
+      wires. Limits: a program sees pin voltages through the signal rounds, so a fast analog
+      feedback loop (an op-amp) may not settle; output current limits warn, they do not
+      clamp; chips stay in their project (not in saved components).
 - [ ] 17.9 Editable electrical models: "Make editable" copies a built-in block into a custom
       block (same pins and parameters, its behaviour as a program where the program language
       can say it); parameter presets ("My 5 mm red LED") saved per machine.

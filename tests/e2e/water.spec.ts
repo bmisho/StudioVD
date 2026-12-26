@@ -19,7 +19,7 @@ test("flood and drain: the tray's Properties size it, and a time run floods it",
   await expect(sizing.getByText(/^\d{3} L\/h$/)).toBeVisible()
   await expect(sizing.getByText("120 mm", { exact: true })).toBeVisible()
 
-  // A 15-minute run: the tray floods to its standpipe and holds, without overflowing.
+  // The example's one-hour run: the tray floods to its standpipe, holds, and drains.
   // Every tool stays clear of the Properties panel beside a narrow schematic.
   const run = page.getByRole("button", { name: "Time run" })
   const edge = await page.getByRole("complementary", { name: "Properties" }).boundingBox()
@@ -30,14 +30,20 @@ test("flood and drain: the tray's Properties size it, and a time run floods it",
   const time = page.getByRole("slider", { name: "Time" })
   await expect(time).toBeVisible({ timeout: 20_000 })
   await time.focus()
-  await time.press("End")
-  const level = page
-    .getByRole("region", { name: "Operating point" })
-    .getByText(/^1[23]\d(\.\d+)? mm$/)
-  await expect(level).toBeVisible()
+  const point = page.getByRole("region", { name: "Operating point" })
+  // A quarter of the way (15 min, 600 samples): the timer is about to stop the pump.
+  for (let i = 0; i < 15; i++) await time.press("PageUp")
+  await expect(time).toHaveAttribute("aria-valuenow", "150")
+  await expect(point.getByText(/^1[23]\d(\.\d+)? mm$/)).toBeVisible()
   if (process.env.WATER_SHOT) {
     await page.keyboard.press("Escape")
     await tree.getByRole("treeitem", { name: "Pump" }).click()
     await page.screenshot({ path: process.env.WATER_SHOT })
+    await tree.press("Escape")
+    await page.getByText("Flood tray", { exact: true }).first().click()
   }
+  // By the end of the hour the bleed holes have emptied it.
+  await time.focus()
+  await time.press("End")
+  await expect(point.getByText("0 m", { exact: true })).toBeVisible()
 })

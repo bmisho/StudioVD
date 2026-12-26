@@ -4,6 +4,7 @@ import { PartMaterialSection } from "@/features/materials/PartMaterialSection"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { AnchorList } from "./AnchorList"
 import { NameField } from "./NameField"
+import { PartBomSection } from "./PartBomSection"
 import { PartCollider } from "./PartCollider"
 import { BindingsSection } from "./BindingsSection"
 import { PartMotion } from "./PartMotion"
@@ -58,6 +59,9 @@ export function PartProperties({ id }: { id: PartId }) {
       </div>
       <div className="mt-2">
         <PartCollider id={id} />
+      </div>
+      <div className="mt-3">
+        <PartBomSection id={id} />
       </div>
       <h4 className="mt-3 text-xs font-semibold">Placement</h4>
       <PropertyField label="Position (mm)" value={triple(part.pose.positionMm)} />

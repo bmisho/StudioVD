@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { PartBomSchema } from "./bom"
 import { AssetLicenseSchema } from "./component/license"
 import {
   AssetIdSchema,
@@ -94,6 +95,8 @@ export const PartSchema = z
     materialSlots: MaterialSlotsSchema.optional(),
     /** The library component instance that made it, and its key in that manifest. */
     componentRef: ComponentRefSchema.optional(),
+    /** Part number, vendor, cost, lead time and how it is made (v4, PLAN 18.3). */
+    bom: PartBomSchema.optional(),
   })
   .strict()
 export type Part = z.infer<typeof PartSchema>

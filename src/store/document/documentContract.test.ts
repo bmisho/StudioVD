@@ -85,6 +85,15 @@ describe("document store contract", () => {
     if (!coupling) throw new Error("coupling not added")
     s().setCouplingRatio(coupling, -0.5)
     s().setPartsCollider([leaf], "decomposed")
+    s().setPartBom(leaf, {
+      partNumber: "HL-60",
+      vendor: "Acme",
+      unitCost: 12.5,
+      currency: "EUR",
+      leadTimeDays: 14,
+      method: "sheetMetal",
+      note: "deburr",
+    })
     s().setPartPoses(new Map([[leaf, { positionMm: [4, 5, 6], quaternion: [0, 0, 0, 1] }]]))
     roundTrips("coupling, collider, poses")
     s().deleteMates([added.id])

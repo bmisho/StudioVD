@@ -1646,8 +1646,11 @@ same `state` memories relays and stalls already use.
       from the holes and standpipes wired to the tank's bottom and the inflow the last solve
       put into its fill port (`floodDrainSetup.ts`); checked against the solver's time run to
       1 %. Targets (drain time, hole count) are view state, never in the document.
-- [ ] 17.6 Water in 3D: a binding target `fill` (a part's inside, from a level): a translucent
-      water body inside a Eurobox or tank rising with the run.
+- [x] 17.6 Water in 3D: a translucent water body inside a Eurobox or tank rising with the run.
+      Not a binding target after all: an open tank linked to a part (Properties › Part) fills
+      it (`core/bindings/water.ts`, `simLook/PartWater.tsx`), so scene.json is unchanged. The
+      rim is the part's top, the floor the tank's height below it, the tank's area in the
+      shape of the part's footprint (a Eurobox's modelled inside to a few mm).
 - [ ] 17.7 Example: Help › Examples › Flood and drain (two Euroboxes, pump, tube, standpipe,
       bleed holes, expanded clay media), with a 15-minute time run.
 - [ ] 17.8 Chip maker: Add block › New chip…: name, pins (power in, ground, digital in/out,

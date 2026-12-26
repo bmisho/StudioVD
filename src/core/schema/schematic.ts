@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { chipProblems, ChipSchema } from "./chip"
 import { ValueSourceSchema } from "./component/text"
 import { BlockDefIdSchema, ComponentInstanceIdSchema, EdgeIdSchema, NodeIdSchema } from "./ids"
 import { LocalKeySchema, NameSchema } from "./primitives"
@@ -106,10 +107,17 @@ export const BlockDefSchema = z
       .refine((p) => new Set(p.map((x) => x.key)).size === p.length, "parameter keys are unique"),
     /** A black box's behaviour: `name = expression` lines (sandboxed, PLAN 11.5). */
     behaviour: z.string().max(MAX_BEHAVIOUR_CHARS).optional(),
+    /** A chip (v4, PLAN 17.8): a black box whose electrical pins have kinds. */
+    chip: ChipSchema.optional(),
   })
   .strict()
   .superRefine((d, ctx) => {
     const keys = new Set(d.ports.map((p) => p.key))
+    if (d.chip && d.simModel !== undefined)
+      ctx.addIssue({ code: "custom", path: ["chip"], message: "a built-in block is not a chip" })
+    else if (d.chip)
+      for (const message of chipProblems(d.chip, d.ports))
+        ctx.addIssue({ code: "custom", path: ["chip"], message })
     d.ports.forEach((p, i) => {
       if (p.reference && (!keys.has(p.reference) || p.reference === p.key))
         ctx.addIssue({

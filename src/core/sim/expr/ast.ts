@@ -7,6 +7,8 @@ export type Expr =
   | { kind: "binary"; op: BinaryOp; left: Expr; right: Expr }
   | { kind: "ternary"; test: Expr; then: Expr; otherwise: Expr }
   | { kind: "call"; name: string; args: Expr[]; line: number; column: number }
+  /** `prev(name, start)`: what `name` was at the last committed step (PLAN 17.8). */
+  | { kind: "prev"; name: string; start: Expr; line: number; column: number }
 
 export type BinaryOp =
   "+" | "-" | "*" | "/" | "%" | "^" | "==" | "!=" | "<" | "<=" | ">" | ">=" | "&&" | "||"
@@ -21,6 +23,8 @@ export interface Assignment {
 
 export interface Program {
   statements: Assignment[]
+  /** The names `prev` reads: what the block keeps from one step to the next. */
+  remembered: string[]
 }
 
 /** Limits that keep a hostile file harmless (PLAN 11.5). */
@@ -29,6 +33,8 @@ export const EXPR_LIMITS = {
   maxNodes: 512,
   maxDepth: 32,
   maxStatements: 64,
+  /** Names one program may remember with `prev`. */
+  maxRemembered: 32,
 } as const
 
 /** Names no variable may have: they are prototype members of a JS object. */

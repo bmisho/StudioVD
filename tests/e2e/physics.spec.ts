@@ -123,6 +123,7 @@ test("leaving test mode from the keyboard refreshes the hover under a still curs
 // PLAN 10.4, 10.7: the mate shows its live angle while the leaf moves; Apply Pose keeps the
 // tested pose as one undo entry, with the hinge still exact (no "Snap again").
 test("test mode: the hinge reads live, and Apply Pose keeps the pose", async ({ page }) => {
+  test.setTimeout(90_000)
   await page.goto("/")
   await waitForViewport(page)
   const { leaf } = await insertTestRig(page)
@@ -144,17 +145,19 @@ test("test mode: the hinge reads live, and Apply Pose keeps the pose", async ({ 
     .toBeGreaterThan(20)
   await page.mouse.up()
   // Damped to rest: on a loaded machine the physics runs slower than real time, so wait for
-  // the leaf to stop rather than for a fixed time.
+  // the leaf to stop rather than for a fixed time. Still for a whole second (four samples in a
+  // row): one still sample can be the top of a swing, where it turns back (CI: 3° after it).
   let last = Infinity
+  let stillFor = 0
   await expect
     .poll(
       async () => {
         const now = angleZDeg(await partPose(page, leaf))
-        const still = Math.abs(now - last) < 0.02
+        stillFor = Math.abs(now - last) < 0.02 ? stillFor + 1 : 0
         last = now
-        return still
+        return stillFor >= 4
       },
-      { intervals: [250], timeout: 20_000 }
+      { intervals: [250], timeout: 30_000 }
     )
     .toBe(true)
   const lifted = angleZDeg(await partPose(page, leaf))

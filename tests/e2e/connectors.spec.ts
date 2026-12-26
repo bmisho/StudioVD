@@ -15,7 +15,9 @@ const probe = <T>(page: Page, fn: string, arg?: unknown) =>
 async function dragCardTo(page: Page, query: string, point: [number, number, number]) {
   await page.getByRole("searchbox", { name: "Search components" }).fill(query)
   const option = page.getByRole("listbox", { name: "Components" }).getByRole("option").first()
-  await expect(option).toBeVisible() // boundingBox() does not wait for the filtered list
+  // The search answers from a worker: until then the list still shows the old cards, which are
+  // about to be removed (boundingBox() is then null) or are the wrong ones to drag.
+  await expect(option).toContainText(new RegExp(query.replaceAll(" ", "\\W+")))
   const card = await option.boundingBox()
   if (!card) throw new Error("no card")
   const to = await project(page, point)

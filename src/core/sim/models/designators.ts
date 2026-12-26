@@ -4,6 +4,7 @@
 const BY_MODEL: Readonly<Record<string, string>> = {
   "electrical.battery": "BT",
   "electrical.supply": "PS",
+  "electrical.converter": "U",
   "electrical.resistor": "R",
   "electrical.potentiometer": "RV",
   "electrical.capacitor": "C",

@@ -2,34 +2,8 @@ import { choice, flag, num, pin, signal, type ModelDef } from "./define"
 
 const two = [pin("a", "A"), pin("b", "B", "right")]
 
-/** Electrical models (PLAN 11.3): sources, passives, semiconductors, protection, probes. */
+/** Electrical models (PLAN 11.3; sources are in `power.ts`): passives, semiconductors, protection, probes. */
 export const ELECTRICAL: ModelDef[] = [
-  {
-    id: "electrical.battery",
-    major: 1,
-    name: "Battery",
-    summary: "A cell or pack: EMF behind an internal resistance",
-    category: "electrical",
-    symbol: "battery",
-    ports: [pin("pos", "+"), pin("neg", "−", "right")],
-    params: [
-      num("emf", "Voltage", "V", 9, { min: 0, max: 1000 }),
-      num("rInternal", "Internal resistance", "Ω", 1, { min: 0, max: 1e6 }, true),
-    ],
-  },
-  {
-    id: "electrical.supply",
-    major: 1,
-    name: "Bench supply",
-    summary: "A voltage source with a current limit",
-    category: "electrical",
-    symbol: "supply",
-    ports: [pin("pos", "+"), pin("neg", "−", "right")],
-    params: [
-      num("voltage", "Voltage", "V", 5, { min: 0, max: 1000 }),
-      num("currentLimit", "Current limit", "A", 1, { min: 0, max: 1000 }),
-    ],
-  },
   {
     id: "electrical.ground",
     major: 1,

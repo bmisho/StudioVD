@@ -1718,13 +1718,14 @@ use box corners until a mesh is loaded (`groundContacts.ts`). The BOM lists hidd
 report's mass properties are the visible parts'. Costs accept a decimal comma, and a blank field
 removes its value. PETG 1270 kg/m³ (high), PETG-CF 1250 kg/m³ (medium; 1230-1250 published).
 
-- [ ] ⛔ 18.9 **User approval**
+- [x] 18.9 **User approval** (2026-12-26, merged as PR 5)
 
-## Phase 19: Electrical checks and sweeps (0.3) — proposed, not started
+## Phase 19: Electrical checks and sweeps (0.3)
 
 From the same specification: "will it work before I order parts", answered with the solver as it
 is. The clock and water phases (17.2-17.7) already cover the audit's time run and its trace plot;
-the chip maker (17.8) already has a linear regulator, so no LDO block here. Waits for 19.8.
+the chip maker (17.8) already has a linear regulator, so no LDO block here. Approved by the
+owner on 2026-12-26.
 
 - [ ] 19.1 Switching converter block (`electrical.converter`: buck, boost or buck-boost),
       averaged: input power = output power / efficiency, output held while the input is in range,
@@ -1746,4 +1747,4 @@ the chip maker (17.8) already has a linear regulator, so no LDO block here. Wait
 - [ ] 19.7 Tests: known answers for each, a sweep against single solves, E2E for a sweep and the
       budget; lint, types, unit, cargo, E2E, build. New saved fields join scene.json v4 only if
       that is still unreleased, else v5.
-- [ ] ⛔ 19.8 **User approval to start**, then again at the end
+- [ ] ⛔ 19.8 **User approval**

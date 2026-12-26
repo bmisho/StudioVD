@@ -1,4 +1,4 @@
-import type { BlockDef, BlockDefId } from "@/core/schema"
+import type { BlockDef, BlockDefId, ParamDef } from "@/core/schema"
 import { CONTROLLERS } from "./controllers"
 import { DATA } from "./data"
 import type { ModelDef } from "./define"
@@ -8,12 +8,14 @@ import { ELECTROMECHANICAL } from "./electromechanical"
 import { FLUID_LIGHT } from "./fluidLight"
 import { HYDRO } from "./hydro"
 import { MECHANICAL } from "./mechanical"
+import { POWER } from "./power"
 import { SWITCHES } from "./switches"
 
 export type { ModelCategory, ModelDef } from "./define"
 
 /** Every built-in block (PLAN 11.3), in the order the Add block menu lists them. */
 export const MODELS: readonly ModelDef[] = [
+  ...POWER,
   ...ELECTRICAL,
   ...SWITCHES,
   ...ELECTROMECHANICAL,
@@ -46,4 +48,16 @@ export function blockDefOf(model: ModelDef, id: BlockDefId): BlockDef {
     params: model.params.map((p) => ({ ...p })),
     ...(model.programmable && { behaviour: "" }),
   }
+}
+
+/**
+ * A block's parameters, with those its built-in model gained since the project copied it: the
+ * solver uses their defaults, and setting one adds it to the project's copy.
+ */
+export function paramDefsOf(def: BlockDef): ParamDef[] {
+  const known = new Set(def.params.map((p) => p.key))
+  return [
+    ...def.params,
+    ...(findModel(def.simModel)?.params ?? []).filter((p) => !known.has(p.key)),
+  ]
 }

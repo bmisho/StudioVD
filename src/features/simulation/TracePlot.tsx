@@ -40,7 +40,7 @@ export function TracePlot({
   const y = (v: number) => H - ((v - lo) / (hi - lo)) * H
   const at = Math.round(index)
   return (
-    <div className="flex min-w-0 flex-1 items-stretch gap-3">
+    <div className="flex min-w-64 flex-1 items-stretch gap-3">
       <svg
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="none"

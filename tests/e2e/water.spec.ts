@@ -20,7 +20,12 @@ test("flood and drain: the tray's Properties size it, and a time run floods it",
   await expect(sizing.getByText("120 mm", { exact: true })).toBeVisible()
 
   // A 15-minute run: the tray floods to its standpipe and holds, without overflowing.
-  await page.getByRole("button", { name: "Time run" }).click()
+  // Every tool stays clear of the Properties panel beside a narrow schematic.
+  const run = page.getByRole("button", { name: "Time run" })
+  const edge = await page.getByRole("complementary", { name: "Properties" }).boundingBox()
+  const tool = await run.boundingBox()
+  expect((tool?.x ?? Infinity) + (tool?.width ?? 0)).toBeLessThanOrEqual(edge?.x ?? 0)
+  await run.click()
   await page.getByRole("button", { name: "Run", exact: true }).click()
   const time = page.getByRole("slider", { name: "Time" })
   await expect(time).toBeVisible({ timeout: 20_000 })

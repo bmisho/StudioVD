@@ -1,5 +1,6 @@
 import type { Vec3 } from "@/core/schema"
 import type { EstimateReason } from "./massSummary"
+import type { Support } from "./supportPolygon"
 
 // What the Mass properties section and the BOM report show (PLAN 18.2, 18.5). Pure strings.
 
@@ -38,4 +39,13 @@ const REASONS: Record<EstimateReason, string> = {
 /** Why a part's share is an estimate, for the inspector and the report. */
 export function reasonsText(reasons: readonly EstimateReason[]): string {
   return reasons.map((r) => REASONS[r]).join(", ")
+}
+
+/** How the parts stand on the ground plane (PLAN 18.7). */
+export function supportText(s: Support | null): string {
+  if (!s) return "Not on the ground"
+  if (s.hull.length < 3) return "Stands on a line or a point"
+  const mm = `${grouped(Math.abs(s.marginMm), 1)} mm`
+  if (s.marginMm < 0) return `Tips over: CoG ${mm} outside`
+  return `${mm} margin, tips at ${grouped(s.tipAngleDeg, 1)}°`
 }

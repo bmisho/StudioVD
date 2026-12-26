@@ -1,7 +1,8 @@
 import { useEffect, useMemo } from "react"
 import { BufferAttribute, BufferGeometry, Color, LineBasicMaterial, MeshBasicMaterial } from "three"
 import type { MassSummary } from "@/core/physics/massSummary"
-import { useMassSummary, useMassTarget } from "@/features/assembly/useMassSummary"
+import type { Support } from "@/core/physics/supportPolygon"
+import { useMassSummary, useMassTarget, useSupport } from "@/features/assembly/useMassSummary"
 import { useMassViewStore } from "@/store/session/massViewStore"
 import { noRaycast } from "../picking/pickTarget"
 import { useRedrawOnRemoval } from "../renderer/useRedrawOnRemoval"
@@ -10,14 +11,27 @@ import { OVERLAY } from "../thumbnail/overlay"
 
 // Seen through the parts (the CoG is usually inside one): no depth test, drawn last.
 const look = { toneMapped: false, transparent: true, depthTest: false, depthWrite: false }
-let shared: { ball: MeshBasicMaterial; axes: LineBasicMaterial } | null = null
+let shared: {
+  ball: MeshBasicMaterial
+  outline: LineBasicMaterial
+  axes: LineBasicMaterial
+} | null = null
 const materials = () => {
   const t = readSceneTokens()
   shared ??= {
     ball: new MeshBasicMaterial({ color: t.highlight, ...look }),
+    outline: new LineBasicMaterial({ color: t.highlight, ...look }),
     axes: new LineBasicMaterial({ vertexColors: true, ...look }),
   }
   return shared
+}
+
+/** The support polygon as a closed loop on the ground. */
+function outlineGeometry(support: Support | null): BufferGeometry {
+  const points = (support?.hull ?? []).flatMap(([x, z]) => [x, 0, z])
+  const geometry = new BufferGeometry()
+  geometry.setAttribute("position", new BufferAttribute(new Float32Array(points), 3))
+  return geometry
 }
 
 /** Radius of gyration about each principal axis, mm: √(I/m). */
@@ -62,6 +76,10 @@ export function CogMarker() {
 function Marker() {
   const target = useMassTarget()
   const summary = useMassSummary(target.partIds)
+  const support = useSupport(target.partIds, summary)
+  const outline = useMemo(() => outlineGeometry(support), [support])
+  useEffect(() => () => outline.dispose(), [outline])
+  useRedrawOnRemoval(outline)
   const axes = useMemo(() => axesGeometry(summary), [summary])
   useEffect(() => () => axes.dispose(), [axes])
   useRedrawOnRemoval(axes)
@@ -87,6 +105,26 @@ function Marker() {
         userData={OVERLAY}
         renderOrder={4}
       />
+      {support && (
+        <>
+          <lineLoop
+            geometry={outline}
+            material={m.outline}
+            raycast={noRaycast}
+            userData={OVERLAY}
+            renderOrder={4}
+          />
+          <mesh
+            position={[support.cog[0], 0, support.cog[1]]}
+            material={m.ball}
+            raycast={noRaycast}
+            userData={OVERLAY}
+            renderOrder={4}
+          >
+            <sphereGeometry args={[radius / 2, 12, 8]} />
+          </mesh>
+        </>
+      )}
     </group>
   )
 }

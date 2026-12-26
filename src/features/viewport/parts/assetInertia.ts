@@ -20,6 +20,10 @@ export function assetInertia(id: AssetId): UnitInertia | null {
   return value
 }
 
+/** The asset's vertices (part-local mm, packed xyz), or null while it is not loaded. */
+export const assetPositions = (id: AssetId): ArrayLike<number> | null =>
+  assetCache.get(id)?.geometry.getAttribute("position").array ?? null
+
 let version = 0
 assetCache.subscribe(() => {
   version++

@@ -1,6 +1,6 @@
 import type { PartId } from "@/core/schema"
-import { massText, momentsText, pointText, reasonsText } from "@/core/physics/massText"
-import { useMassSummary, useMassTarget } from "@/features/assembly/useMassSummary"
+import { massText, momentsText, pointText, reasonsText, supportText } from "@/core/physics/massText"
+import { useMassSummary, useMassTarget, useSupport } from "@/features/assembly/useMassSummary"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { useMassViewStore } from "@/store/session/massViewStore"
 import { PropertyField } from "./PropertyField"
@@ -14,6 +14,7 @@ import { PropertyToggle } from "./PropertyToggle"
 export function MassSection() {
   const target = useMassTarget()
   const summary = useMassSummary(target.partIds)
+  const support = useSupport(target.partIds, summary)
   const parts = useDocumentStore((s) => s.doc.parts)
   const showCog = useMassViewStore((s) => s.showCog)
   const setShowCog = useMassViewStore((s) => s.setShowCog)
@@ -30,6 +31,7 @@ export function MassSection() {
           <PropertyField label="Mass" value={massText(summary.massKg)} />
           <PropertyField label="Centre of gravity" value={pointText(summary.cogMm)} />
           <PropertyField label="Principal moments" value={momentsText(summary.principal.values)} />
+          <PropertyField label="On the ground" value={supportText(support)} />
           {summary.estimated.length > 0 && (
             <details className="text-xs">
               <summary className="cursor-default text-warning">

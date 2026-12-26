@@ -1,11 +1,14 @@
 import { useMemo, useSyncExternalStore } from "react"
 import { massSummary, type MassSummary } from "@/core/physics/massSummary"
+import { groundContacts } from "@/core/physics/groundContacts"
+import { supportOf, type Support } from "@/core/physics/supportPolygon"
 import { partShown } from "@/core/scene/partShown"
 import { partsInSelection } from "@/core/scene/partsInSelection"
 import type { PartId } from "@/core/schema"
 import {
   assetInertia,
   assetLoadVersion,
+  assetPositions,
   subscribeAssetLoads,
 } from "@/features/viewport/parts/assetInertia"
 import { useDocumentStore } from "@/store/document/documentStore"
@@ -42,4 +45,20 @@ export function useMassSummary(partIds: readonly PartId[]): MassSummary {
     void loads // recompute when an asset finishes loading
     return massSummary({ parts, assets, materials }, partIds, (id) => assetInertia(id))
   }, [parts, assets, materials, partIds, loads])
+}
+
+/** How `partIds` would stand on the ground plane by themselves (PLAN 18.7). */
+export function useSupport(partIds: readonly PartId[], summary: MassSummary): Support | null {
+  const parts = useDocumentStore((s) => s.doc.parts)
+  const assets = useDocumentStore((s) => s.doc.assets)
+  const loads = useSyncExternalStore(subscribeAssetLoads, assetLoadVersion)
+  const { cogMm } = summary
+  return useMemo(() => {
+    void loads // recompute when an asset finishes loading
+    const contacts = partIds.flatMap((id) => {
+      const part = parts[id]
+      return part ? groundContacts({ assets }, part, assetPositions(part.assetId)) : []
+    })
+    return supportOf(contacts, cogMm)
+  }, [parts, assets, partIds, cogMm, loads])
 }

@@ -30,7 +30,7 @@ export function MassSection() {
         <>
           <PropertyField label="Mass" value={massText(summary.massKg)} />
           <PropertyField label="Centre of gravity" value={pointText(summary.cogMm)} />
-          <PropertyField label="Principal moments" value={momentsText(summary.principal.values)} />
+          <PropertyField label="Moments (kg·mm²)" value={momentsText(summary.principal.values)} />
           <PropertyField label="On the ground" value={supportText(support)} />
           {summary.estimated.length > 0 && (
             <details className="text-xs">

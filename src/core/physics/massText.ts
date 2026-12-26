@@ -24,9 +24,9 @@ const sig = (x: number) => {
   return grouped(x, Math.min(digits, 6))
 }
 
-/** Principal moments of inertia, largest first, kg·mm². */
+/** Principal moments of inertia, largest first, in kg·mm² (the unit is left to the label). */
 export function momentsText(values: Vec3): string {
-  return `${values.map((v) => sig(Math.max(v, 0))).join(" / ")} kg·mm²`
+  return `${values.map((v) => sig(Math.max(v, 0))).join(" / ")}`
 }
 
 const REASONS: Record<EstimateReason, string> = {

@@ -129,7 +129,7 @@ export function bomMarkdown({ project, date, rows, totals, mass, cables }: BomRe
     [
       `- Mass: ${massText(mass.massKg)}`,
       `- Centre of gravity: ${pointText(mass.cogMm)}`,
-      `- Principal moments: ${momentsText(mass.principal.values)}`,
+      `- Principal moments: ${momentsText(mass.principal.values)} kg·mm²`,
       ...(mass.estimated.length > 0
         ? [`- Estimated: ${mass.estimated.length} of ${mass.partCount} parts`]
         : []),

@@ -1,4 +1,6 @@
 import type { CutRow } from "@/core/connectors/cutList"
+import type { PowerBudget } from "@/core/sim/analysis/powerBudget"
+import { hoursText, quantity } from "@/core/sim/format"
 import type { MassSummary } from "@/core/physics/massSummary"
 import { massText, momentsText, pointText } from "@/core/physics/massText"
 import { csvText } from "@/core/util/csv"
@@ -80,10 +82,53 @@ export interface BomReport {
   /** Of the visible parts at the design pose. */
   mass: MassSummary
   cables: readonly CutRow[]
+  /** The schematic's, when it has one that solves. */
+  power?: PowerBudget | null
+}
+
+const NO_LIFE = "not known"
+
+/** Sources and loads now and with every motor and servo stalled (PLAN 19.5). */
+function powerText({ sources, loads, total, onlyWorst }: PowerBudget): string {
+  const life = (h: number | null) => (h === null ? NO_LIFE : hoursText(h))
+  const watts = (w: number) => quantity(w, "W")
+  const out = [
+    "As the schematic is set now, and at worst: every motor and servo stalled. Electrical power only.",
+    table(
+      ["Source", "Gives now", "At worst", "Voltage now", "At worst", "Life now", "At worst"],
+      sources.map((s) => [
+        s.label,
+        watts(s.now.power),
+        watts(s.worst.power),
+        quantity(s.now.volts, "V"),
+        quantity(s.worst.volts, "V"),
+        life(s.life.now),
+        life(s.life.worst),
+      ])
+    ),
+    table(
+      ["Load", "Uses now", "At worst"],
+      [
+        ...loads.map((l) => [l.label, watts(l.now), watts(l.worst)]),
+        ["Total", watts(total.now), watts(total.worst)],
+      ]
+    ),
+  ]
+  if (onlyWorst.length > 0)
+    out.push(["Only at worst:", "", ...onlyWorst.map((d) => `- ${mdCell(d.message)}`)].join("\n"))
+  return out.join("\n\n")
 }
 
 /** The report: totals, parts, mass properties and the cable cut list. */
-export function bomMarkdown({ project, date, rows, totals, mass, cables }: BomReport): string {
+export function bomMarkdown({
+  project,
+  date,
+  rows,
+  totals,
+  mass,
+  cables,
+  power,
+}: BomReport): string {
   const lead = totals.longestLead
   const made = totals.methods.map((m) => `${m.quantity} × ${MAKE_METHOD_LABELS[m.method]}`)
   const out = [
@@ -135,6 +180,7 @@ export function bomMarkdown({ project, date, rows, totals, mass, cables }: BomRe
         : []),
     ].join("\n"),
   ]
+  if (power?.solved && power.sources.length > 0) out.push("## Power budget", powerText(power))
   if (cables.length > 0)
     out.push(
       "## Cable cut list",

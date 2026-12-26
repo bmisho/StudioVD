@@ -1,31 +1,7 @@
-import type { Locator, Page } from "@playwright/test"
 import { expect, test } from "./fixtures"
+import { addBlock, block, port, wire } from "./schematicHelpers"
 
 // Phase 12: the solver runs in its worker as the schematic changes (PLAN 12.8, 12.9).
-
-async function addBlock(page: Page, name: string) {
-  await page.getByRole("button", { name: "Add block" }).click()
-  await page.getByRole("textbox", { name: "Search blocks" }).fill(name)
-  await page
-    .getByRole("listitem")
-    .filter({ hasText: new RegExp(`^${name}$`) })
-    .first()
-    .click()
-}
-
-const block = (page: Page, label: string) =>
-  page.locator(".react-flow__node").filter({ hasText: label })
-const port = (page: Page, label: string, key: string) =>
-  block(page, label).locator(`[data-port="${key}"]`)
-
-async function wire(page: Page, from: Locator, to: Locator) {
-  const [a, b] = [await from.boundingBox(), await to.boundingBox()]
-  if (!a || !b) throw new Error("port not on screen")
-  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2)
-  await page.mouse.down()
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 })
-  await page.mouse.up()
-}
 
 test("a battery, a resistor and a voltmeter solve as they are wired", async ({ page }) => {
   await page.getByRole("button", { name: "Maximize Schematic" }).click()

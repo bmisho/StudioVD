@@ -1638,14 +1638,30 @@ same `state` memories relays and stalls already use.
       `fluid.standpipe` (overflow pipe: weir over its rim, orifice once drowned, the lesser),
       `fluid.liquidPump` (a head–flow curve: max head, max flow, linear between), tube loss.
       The existing fluid models stay as they are (pneumatic, gauge pressure).
-- [ ] 17.5 Flood-and-drain sizing in a tank's Properties: time to flood to the standpipe, the
+      Fixed 2026-12-26: a tank made water from nothing when its pump was off (flow back out
+      of the air at its inlet) or its level zero (the bottom kept feeding the pump). Both
+      ports now shut, an empty tank reports that it ran dry, and Newton asks each step for a
+      real decrease (a tube with no flow made it bounce between mirror images).
+- [x] 17.5 Flood-and-drain sizing in a tank's Properties: time to flood to the standpipe, the
       level the pump holds, time to drain, the bleed-hole diameter that drains it in a target
       time, the standpipe diameter that carries the whole pump flow below the rim (closed
-      forms and bisection over the same formulas as 17.4).
-- [ ] 17.6 Water in 3D: a binding target `fill` (a part's inside, from a level): a translucent
-      water body inside a Eurobox or tank rising with the run.
-- [ ] 17.7 Example: Help › Examples › Flood and drain (two Euroboxes, pump, tube, standpipe,
-      bleed holes, expanded clay media), with a 15-minute time run.
+      forms and bisection over the same formulas as 17.4). `core/sim/floodDrain.ts` (drain
+      time exact per band of constant storage; flood time by Simpson in √h), the set-up read
+      from the holes and standpipes wired to the tank's bottom and the inflow the last solve
+      put into its fill port (`floodDrainSetup.ts`); checked against the solver's time run to
+      1 %. Targets (drain time, hole count) are view state, never in the document.
+- [x] 17.6 Water in 3D: a translucent water body inside a Eurobox or tank rising with the run.
+      Not a binding target after all: an open tank linked to a part (Properties › Part) fills
+      it (`core/bindings/water.ts`, `simLook/PartWater.tsx`), so scene.json is unchanged. The
+      rim is the part's top, the floor the tank's height below it, the tank's area at an
+      even margin inside the part's footprint, drawn 5 mm clear of the walls.
+- [x] 17.7 Example: Help › Examples › Flood and drain (two Euroboxes, pump, tube, standpipe,
+      bleed holes, expanded clay media), with a 15-minute time run. Stacked 600 × 400 boxes
+      (220 below, 170 above), an example 12 V pump (1000 L/h, 1.5 m: a curve to replace with
+      the user's own), 150 mm of pebbles at 0.45 voids, 2 × 3 mm holes, a 28 mm standpipe at
+      120 mm: about 650 L/h in, flooded in 66 s, held at 130 mm, 29 min to drain. The fill
+      tube ends above the water (an outlet under water would siphon the tray back). The pump
+      runs the whole run: switching it off on a timer waits for the chip maker (17.8).
 - [ ] 17.8 Chip maker: Add block › New chip…: name, pins (power in, ground, digital in/out,
       analog in/out, current sink), parameters, and a behaviour from templates (logic, timer:
       on-delay/off-delay/astable, counter, comparator with hysteresis, state machine as a

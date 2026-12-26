@@ -58,4 +58,48 @@ describe("water in a time run", () => {
     for (const h of [0, 0.03, 0.1, 0.17])
       expect(levelAt(shape, volumeAt(shape, h))).toBeCloseTo(h, 12)
   })
+
+  /** Two tanks: a pump lifts from the lower through a tube, a hole drains the upper back. */
+  function loop(volts: number, low: number, high: number) {
+    const b = schematic()
+    const supply = b.block("electrical.supply@1", { voltage: volts, currentLimit: 3 })
+    const gnd = b.block("electrical.ground@1")
+    const pump = b.block("electromech.pump@1", { maxFlow: 0.28, maxPressure: 14_700 })
+    const tube = b.block("fluid.tube@1", { length: 0.25, diameter: 0.012, rise: 0.23 })
+    const lower = b.block("fluid.tank@1", { area: 0.2, height: 0.3, level: low })
+    const upper = b.block("fluid.tank@1", { area: 0.2, height: 0.3, level: high })
+    const hole = b.block("fluid.orifice@1", { holes: 2, diameter: 0.003 })
+    b.wire(supply, "pos", pump, "pos")
+    b.wire(supply, "neg", gnd, "gnd")
+    b.wire(pump, "neg", gnd, "gnd")
+    b.wire(lower, "bottom", pump, "inlet")
+    b.wire(pump, "outlet", tube, "a")
+    b.wire(tube, "b", upper, "in")
+    b.wire(upper, "bottom", hole, "a")
+    b.wire(hole, "b", lower, "in")
+    const run = runTime(b.doc, { duration: 1200, dt: 0.5, sampleEvery: 60 })
+    expect(run.completed).toBe(true)
+    return { run, lower, upper }
+  }
+
+  it("a stopped pump sucks nothing back out of the air above a tank", () => {
+    const { run, lower, upper } = loop(0, 0.1, 0.1)
+    // Only the holes drain the upper tank (Torricelli), and the water stays 0.2 m in all.
+    const k = ((2 * CD_ORIFICE * (Math.PI / 4) * 0.003 ** 2) / 0.4) * Math.sqrt(2 * G)
+    run.times.forEach((t, i) => {
+      expect(levelIn(run, upper, i)).toBeCloseTo((Math.sqrt(0.1) - k * t) ** 2, 3)
+      expect(levelIn(run, lower, i) + levelIn(run, upper, i)).toBeCloseTo(0.2, 6)
+    })
+  })
+
+  it("an empty tank gives a pump no more than flows into it, and says it ran dry", () => {
+    const { run, lower, upper } = loop(12, 0.03, 0)
+    run.times.forEach((_, i) =>
+      // Within one step's flow (0.28 kg/s · 0.5 s over 0.2 m²: 0.7 mm).
+      expect(Math.abs(levelIn(run, lower, i) + levelIn(run, upper, i) - 0.03)).toBeLessThan(7.1e-4)
+    )
+    const codes = run.samples.at(-1)?.diagnostics.map((d) => d.code)
+    expect(codes).toContain("dry")
+    expect(codes).not.toContain("no-settle")
+  })
 })

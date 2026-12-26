@@ -6,6 +6,7 @@ import { useDocumentStore } from "@/store/document/documentStore"
 import { useSessionStore } from "@/store/session/sessionStore"
 import { NameField } from "./NameField"
 import { BindingsSection } from "./BindingsSection"
+import { FloodDrainSizing } from "./FloodDrainSizing"
 import { NodeLink } from "./NodeLink"
 import { NodeParam } from "./NodeParam"
 import { OperatingPoint } from "./OperatingPoint"
@@ -58,6 +59,7 @@ export function NodeProperties({ id }: { id: NodeId }) {
         </section>
       )}
       <OperatingPoint id={id} def={def} />
+      {model?.id === "fluid.tank" && <FloodDrainSizing id={id} />}
       <NodeLink node={id} />
       <BindingsSection entity={id} preset={{ to: { kind: "param", node: id, param: "" } }} />
     </div>

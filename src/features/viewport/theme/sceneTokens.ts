@@ -26,6 +26,8 @@ export const SCENE_TOKEN_VARS = {
   glowAmber: "--glow-amber",
   simCool: "--sim-cool",
   simHot: "--sim-hot",
+  /** Water in a tank (PLAN 17.6), drawn translucent. */
+  water: "--water-3d",
 } as const
 
 export type SceneTokens = { readonly [K in keyof typeof SCENE_TOKEN_VARS]: string }

@@ -48,9 +48,6 @@ async function twoBeltAnchorsSelected(page: Page) {
   await expect.poll(() => probe<unknown[]>(page, "components")).toHaveLength(2)
   await page.keyboard.press("Escape")
   await page.getByTestId("viewport-canvas").click({ position: { x: 5, y: 5 } })
-  await page.keyboard.press("f") // fit: the pulleys large enough to pick their anchors apart
-  await page.waitForTimeout(300)
-
   const anchors = await probe<{ id: string; name: string | null; partId: string }[]>(
     page,
     "anchors"
@@ -59,6 +56,12 @@ async function twoBeltAnchorsSelected(page: Page) {
   expect(belts).toHaveLength(2)
   const [a, b] = belts as [(typeof belts)[0], (typeof belts)[0]]
   const partAt = (id: string) => probe<{ x: number; y: number } | null>(page, "projectPart", id)
+
+  // Fit: the pulleys large enough to pick their anchors apart. The camera moves on the next
+  // drawn frame, however late a busy machine draws it; clicks before that miss the parts.
+  const before = await partAt(a.partId)
+  await page.keyboard.press("f")
+  await expect.poll(() => partAt(a.partId)).not.toEqual(before)
 
   // Select the first pulley, then its belt anchor; add the second pulley, its anchor, and
   // take the second pulley out again: two anchors selected.

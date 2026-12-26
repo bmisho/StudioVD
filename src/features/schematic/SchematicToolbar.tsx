@@ -15,7 +15,7 @@ export function SchematicToolbar({
   onAddBlackBox: () => void
 }) {
   return (
-    <div className="flex items-center gap-1" role="group" aria-label="Schematic tools">
+    <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Schematic tools">
       <AddBlockMenu onPick={onAddBlock} />
       <Button
         size="sm"

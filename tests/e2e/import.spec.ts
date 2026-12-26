@@ -29,6 +29,7 @@ test.describe("import", () => {
   // occt's 7.6 MB of WASM compiles in each import worker: slow CI runners need the headroom.
   test.describe.configure({ timeout: 60_000 })
   test("STEP + STL: real geometry, one undo entry, stored once", async ({ page }) => {
+    test.setTimeout(90_000)
     await waitForViewport(page)
     const dialog = await importVia(page, [fixtureFile("cube.step"), fixtureFile("bracket.stl")])
     await expect(dialog.getByText("cube.step")).toBeVisible()
@@ -36,7 +37,8 @@ test.describe("import", () => {
     await expect(dialog.getByLabel("Units")).toBeVisible()
     await expect(dialog.getByLabel("STEP/IGES quality")).toBeVisible()
     await dialog.getByRole("button", { name: "Import" }).click()
-    await expect(page.getByText("Imported 2 parts from 2 files")).toBeVisible({ timeout: 30_000 })
+    // WebKit on a CI runner once took over 30 s to get here (2026-12-05).
+    await expect(page.getByText("Imported 2 parts from 2 files")).toBeVisible({ timeout: 45_000 })
     await expect(dialog).toBeHidden()
 
     const tree = page.getByRole("tree", { name: "Scene graph" })

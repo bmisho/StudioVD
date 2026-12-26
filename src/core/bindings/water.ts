@@ -51,23 +51,30 @@ export interface Box {
 }
 
 /**
+ * Gap drawn between the water and the walls, mm: a Eurobox's stacking foot is 4.5 mm narrower
+ * inside than its body, and water flush with a wall would flicker through it.
+ */
+const WALL_GAP_MM = 5
+
+/**
  * The water body inside a part's local bounds (Y up): the tank's rim is the top of the part,
- * so its floor is `height` below it; the footprint has the tank's area in the shape of the
- * part's footprint, centred, never wider than the part. A Eurobox's modelled inside matches
- * to a few mm (its rim width is the difference); any other part gets the same estimate.
- * Undefined when there is no water to draw.
+ * so its floor is `height` below it; the walls stand in from the bounds by the same margin
+ * all round, the one that leaves the tank's area (a Eurobox's rim width), and the water stops
+ * `WALL_GAP_MM` short of them. The level is exact, the outline a picture. Undefined when
+ * there is no water to draw.
  */
 export function waterBox(bounds: Box, fill: WaterFill): Box | undefined {
   const [x0, y0, z0] = bounds.min
   const [x1, y1, z1] = bounds.max
   const [bx, bz] = [x1 - x0, z1 - z0]
   if (!(bx > 0 && bz > 0 && y1 > y0) || !(fill.level > 0)) return undefined
-  const areaMm2 = mToMm(mToMm(fill.area))
-  const scale = Math.min(1, Math.sqrt(areaMm2 / (bx * bz)))
-  const [hx, hz] = [(bx * scale) / 2, (bz * scale) / 2]
-  const [cx, cz] = [(x0 + x1) / 2, (z0 + z1) / 2]
+  const areaMm2 = Math.min(mToMm(mToMm(fill.area)), bx * bz)
+  // (bx − 2m)(bz − 2m) = area, the smaller root.
+  const margin = (bx + bz - Math.sqrt((bx - bz) ** 2 + 4 * areaMm2)) / 4
+  const gap = Math.min(WALL_GAP_MM, (Math.min(bx, bz) - 2 * margin) / 4)
+  const inset = margin + gap
   const floor = Math.max(y0, y1 - mToMm(fill.height))
   const top = Math.min(y1, floor + mToMm(Math.min(fill.level, fill.height)))
   if (top <= floor) return undefined
-  return { min: [cx - hx, floor, cz - hz], max: [cx + hx, top, cz + hz] }
+  return { min: [x0 + inset, floor, z0 + inset], max: [x1 - inset, top, z1 - inset] }
 }

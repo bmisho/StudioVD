@@ -9,7 +9,9 @@ import { block, box, wire } from "./exampleKit"
 const STACK_Y = 220 - 22
 const FLOOR = 5 // both boxes' inside floor above their bottom (the generator's floor)
 const TRAY_FLOOR = STACK_Y + FLOOR
-const OUTLET = TRAY_FLOOR + 30 // the fill tube lets water out 30 mm above the tray floor
+// The fill tube ends above the highest water, as the tank model has it: an outlet under water
+// would siphon the tray back into the reservoir whenever the pump stops.
+const OUTLET = TRAY_FLOOR + 150
 const PUMP = { size: [80, 60, 70] as const, x: -200 }
 const PUMP_TOP = FLOOR + PUMP.size[1]
 const STANDPIPE = { x: 150, height: 120, below: 40, inner: 28, outer: 32 }
@@ -70,7 +72,7 @@ export async function floodAndDrain(): Promise<void> {
   })
   const reservoir = block("fluid.tank@1", 0, 384, { area, height: 0.215, level: 0.15 })
   const tube = block("fluid.tube@1", 448, 96, {
-    length: 0.25,
+    length: 0.4,
     diameter: 0.012,
     rise: (OUTLET - FLOOR) / 1000, // pump inlet on the reservoir floor to the tube's outlet
   })

@@ -50,7 +50,7 @@ describe("Help › Examples › Flood and drain (PLAN 17.7)", () => {
     const tray = node("Flood tray")
     const setup = traySetup(doc().schematic, tray, simulate(doc()))
     if (!setup?.inflow) throw new Error("no inflow")
-    // A real fill: some hundreds of litres an hour after lifting 228 mm through the tube.
+    // A real fill: some hundreds of litres an hour after the lift and the tube's friction.
     expect(setup.inflow * 3.6e6).toBeGreaterThan(300)
     expect(setup.inflow * 3.6e6).toBeLessThan(1000)
     const flood = timeToFlood(setup.tray, setup.inflow)

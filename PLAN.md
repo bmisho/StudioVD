@@ -1651,8 +1651,12 @@ same `state` memories relays and stalls already use.
       it (`core/bindings/water.ts`, `simLook/PartWater.tsx`), so scene.json is unchanged. The
       rim is the part's top, the floor the tank's height below it, the tank's area in the
       shape of the part's footprint (a Eurobox's modelled inside to a few mm).
-- [ ] 17.7 Example: Help › Examples › Flood and drain (two Euroboxes, pump, tube, standpipe,
-      bleed holes, expanded clay media), with a 15-minute time run.
+- [x] 17.7 Example: Help › Examples › Flood and drain (two Euroboxes, pump, tube, standpipe,
+      bleed holes, expanded clay media), with a 15-minute time run. Stacked 600 × 400 boxes
+      (220 below, 170 above), an example 12 V pump (1000 L/h, 1.5 m: a curve to replace with
+      the user's own), 150 mm of pebbles at 0.45 voids, 2 × 3 mm holes, a 28 mm standpipe at
+      120 mm: about 720 L/h in, flooded in a minute, held at 133 mm, 29 min to drain. The pump
+      runs the whole run: switching it off on a timer waits for the chip maker (17.8).
 - [ ] 17.8 Chip maker: Add block › New chip…: name, pins (power in, ground, digital in/out,
       analog in/out, current sink), parameters, and a behaviour from templates (logic, timer:
       on-delay/off-delay/astable, counter, comparator with hysteresis, state machine as a

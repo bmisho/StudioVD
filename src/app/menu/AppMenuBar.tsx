@@ -139,6 +139,7 @@ export function AppMenuBar() {
               <CommandMenuItem id="help.example.leverTorque" />
               <CommandMenuItem id="help.example.lightPath" />
               <CommandMenuItem id="help.example.guitarPedal" />
+              <CommandMenuItem id="help.example.floodAndDrain" />
             </MenubarSubContent>
           </MenubarSub>
           <CommandMenuItem id="dev.insertTestRig" />

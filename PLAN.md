@@ -1638,10 +1638,14 @@ same `state` memories relays and stalls already use.
       `fluid.standpipe` (overflow pipe: weir over its rim, orifice once drowned, the lesser),
       `fluid.liquidPump` (a head–flow curve: max head, max flow, linear between), tube loss.
       The existing fluid models stay as they are (pneumatic, gauge pressure).
-- [ ] 17.5 Flood-and-drain sizing in a tank's Properties: time to flood to the standpipe, the
+- [x] 17.5 Flood-and-drain sizing in a tank's Properties: time to flood to the standpipe, the
       level the pump holds, time to drain, the bleed-hole diameter that drains it in a target
       time, the standpipe diameter that carries the whole pump flow below the rim (closed
-      forms and bisection over the same formulas as 17.4).
+      forms and bisection over the same formulas as 17.4). `core/sim/floodDrain.ts` (drain
+      time exact per band of constant storage; flood time by Simpson in √h), the set-up read
+      from the holes and standpipes wired to the tank's bottom and the inflow the last solve
+      put into its fill port (`floodDrainSetup.ts`); checked against the solver's time run to
+      1 %. Targets (drain time, hole count) are view state, never in the document.
 - [ ] 17.6 Water in 3D: a binding target `fill` (a part's inside, from a level): a translucent
       water body inside a Eurobox or tank rising with the run.
 - [ ] 17.7 Example: Help › Examples › Flood and drain (two Euroboxes, pump, tube, standpipe,

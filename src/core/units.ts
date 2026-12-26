@@ -35,3 +35,10 @@ export const toMm = (value: number, unit: LengthUnit): number => value * MM_PER_
 export const degToRad = (deg: number): number => (deg * Math.PI) / 180
 // Divided first: rad * 180 overflows to Infinity past ~1e306 rad.
 export const radToDeg = (rad: number): number => rad * (180 / Math.PI)
+
+/** One litre in m³. */
+export const LITRE_M3 = 1e-3
+
+/** Volume flow m³/s -> L/h (what pump boxes list) and back. */
+export const m3sToLitresPerHour = (q: number): number => (q / LITRE_M3) * 3600
+export const litresPerHourToM3s = (lph: number): number => (lph * LITRE_M3) / 3600

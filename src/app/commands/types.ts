@@ -43,6 +43,7 @@ export type CommandId =
   | "view.showAll"
   | "view.isolate"
   | "view.selectionAnchors"
+  | "view.centreOfGravity"
   | "part.toggleGrounded"
   | "transform.translate"
   | "transform.rotate"

@@ -1,7 +1,7 @@
 import { eigenSymmetric3, type Eigen3, type Sym3 } from "@/core/math/eigen3"
 import { add, rotate, scale, sub } from "@/core/math/vec3"
 import { inertiaFromSecond, plusScaled, type UnitInertia } from "@/core/geometry/inertia"
-import type { Part, PartId, Quat, SceneDocument, Vec3 } from "@/core/schema"
+import type { AssetId, Part, PartId, Quat, SceneDocument, Vec3 } from "@/core/schema"
 import { partMass } from "./partMass"
 
 /** Why a part's share of the summary is an estimate rather than exact (PLAN 18.1). */
@@ -60,7 +60,7 @@ interface Piece {
 }
 
 /** One part's mass, world CoG and inertia about it, and why it is an estimate if it is. */
-function piece(doc: SummarySource, part: Part, shapeOf: (assetId: string) => UnitInertia | null) {
+function piece(doc: SummarySource, part: Part, shapeOf: (assetId: AssetId) => UnitInertia | null) {
   const pm = partMass(doc, part)
   const asset = doc.assets[part.assetId]
   const reasons: EstimateReason[] = []
@@ -100,7 +100,7 @@ function piece(doc: SummarySource, part: Part, shapeOf: (assetId: string) => Uni
 export function massSummary(
   doc: SummarySource,
   partIds: readonly PartId[],
-  shapeOf: (assetId: string) => UnitInertia | null
+  shapeOf: (assetId: AssetId) => UnitInertia | null
 ): MassSummary {
   const pieces: Piece[] = []
   const estimated: MassSummary["estimated"] = []

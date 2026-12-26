@@ -92,6 +92,7 @@ export function AppMenuBar() {
           </MenubarSub>
           <CommandMenuItem id="view.toggleProjection" />
           <CommandMenuItem id="view.selectionAnchors" />
+          <CommandMenuItem id="view.centreOfGravity" />
           <MenubarSub>
             <MenubarSubTrigger>Display Style</MenubarSubTrigger>
             <MenubarSubContent>

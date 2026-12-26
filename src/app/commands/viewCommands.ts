@@ -1,5 +1,6 @@
 import { EXAMPLES, type ExampleId } from "@/features/examples/openExample"
 import { startAnchorTarget } from "@/store/session/anchorTargetStore"
+import { useMassViewStore } from "@/store/session/massViewStore"
 import type { Command, CommandDeps } from "./types"
 
 export function viewCommands({
@@ -35,6 +36,13 @@ export function viewCommands({
         p.setShowSelectionAnchors(!p.showSelectionAnchors)
       },
       isChecked: () => preferences.getState().showSelectionAnchors,
+    },
+    {
+      id: "view.centreOfGravity",
+      label: "Show Centre of Gravity",
+      // Of the selection's parts, or of every part shown (PLAN 18.2); hidden in test mode.
+      run: () => useMassViewStore.getState().toggleCog(),
+      isChecked: () => useMassViewStore.getState().showCog,
     },
     {
       id: "view.toggleSplit",

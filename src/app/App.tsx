@@ -1,5 +1,6 @@
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { BomDialog } from "@/features/export/BomDialog"
 import { ImportDialog } from "@/features/import/ImportDialog"
 import { DragGhost } from "@/features/library/DragGhost"
 import { CreditsDialog } from "@/features/library/CreditsDialog"
@@ -52,6 +53,7 @@ export function App() {
       <ContextMenuHost />
       <ImportDialog />
       <CreditsDialog />
+      <BomDialog />
       <BlockEditorDialog />
       <ChipMakerDialog />
       <SimulationRunner />

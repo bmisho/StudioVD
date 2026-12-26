@@ -1,5 +1,6 @@
 import { toast } from "sonner"
 import { exportScene } from "@/features/export/exportService"
+import { exportBom } from "@/features/export/exportBom"
 import { exportCutList } from "@/features/export/exportCutList"
 import { exportSchematic } from "@/features/schematic/exportSchematic"
 import { openExample } from "@/features/examples/openExample"
@@ -67,6 +68,7 @@ export const appCommands = createCommandRegistry({
     exportScene,
     exportSchematic,
     exportCutList,
+    exportBom,
     openExample,
     saveAsComponent: async (parts) => {
       rememberDialogReturnFocus()

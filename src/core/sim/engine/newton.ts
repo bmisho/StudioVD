@@ -119,7 +119,7 @@ export function assemble(
 
 const norm = (v: Float64Array) => v.reduce((m, y) => Math.max(m, Math.abs(y)), 0)
 
-/** Newton–Raphson from `x0`, halving a step that makes the residual grow. */
+/** Newton–Raphson from `x0`, halving a step that does not reduce the residual. */
 export function solveConserved(
   netlist: Netlist,
   signals: Signals,
@@ -154,7 +154,10 @@ export function solveConserved(
       for (let i = 0; i < n; i++) trial[i] = (x[i] ?? 0) + scale * (step[i] ?? 0)
       assemble(netlist, trial, signals, { f, J })
       const next = norm(f)
-      if (next <= residual || tries >= 10 || !Number.isFinite(residual)) {
+      // The residual must really fall: on a square-root law (a tube with no flow) a full step
+      // lands on the mirror image, almost as far off, and would bounce there for ever.
+      const falls = next <= settings.tolerance || next < residual * (1 - 0.1 * scale)
+      if (falls || tries >= 10 || !Number.isFinite(residual)) {
         residual = next
         break
       }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import type { Binding, BindingId, SceneDocument } from "@/core/schema"
+import type { Binding, BindingId } from "@/core/schema"
 import type { SimResult } from "@/core/sim/engine/results"
 import { visualsOf } from "./visuals"
 
@@ -24,7 +24,9 @@ describe("what a solve shows in 3D", () => {
       anchors: {},
       mates: {},
       parts: {},
-    } as unknown as Pick<SceneDocument, "bindings" | "anchors" | "mates" | "parts">
+      schematic: { nodes: {}, edges: {}, blockDefs: {} },
+      components: {},
+    } as unknown as Parameters<typeof visualsOf>[0]
     const result = {
       signals: { "n/light": 0.3 },
       ports: { "n/a": { effort: 5, flow: 0.2 } },

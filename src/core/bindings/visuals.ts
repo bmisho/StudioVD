@@ -3,6 +3,7 @@ import type { Binding, Frame, MateId, SceneDocument } from "@/core/schema"
 import type { SimResult } from "@/core/sim/engine/results"
 import { quantity } from "@/core/sim/format"
 import { mapValue } from "./sample"
+import { waterOf, type WaterFill } from "./water"
 
 // What the 3D view shows of a solve (PLAN 13.1 sinks): per part a glow or a tint, per anchor
 // an arrow or a label, per mate a ghost. Derived once per solve, never per frame.
@@ -27,9 +28,11 @@ export interface SimVisuals {
   tint: Record<string, number>
   /** Arrows, labels and ghosts by the part they are drawn on. */
   marks: Record<string, Mark[]>
+  /** Water inside parts linked to open tanks (PLAN 17.6), by part. */
+  water: Record<string, WaterFill>
 }
 
-export const NO_VISUALS: SimVisuals = { glow: {}, glowColor: {}, tint: {}, marks: {} }
+export const NO_VISUALS: SimVisuals = { glow: {}, glowColor: {}, tint: {}, marks: {}, water: {} }
 
 /** A block output's value now, by what the binding reads. */
 function outputValue(result: SimResult, b: Binding): number | undefined {
@@ -45,11 +48,20 @@ function outputValue(result: SimResult, b: Binding): number | undefined {
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 
-type Doc = Pick<SceneDocument, "bindings" | "anchors" | "mates" | "parts">
+type Doc = Pick<
+  SceneDocument,
+  "bindings" | "anchors" | "mates" | "parts" | "schematic" | "components"
+>
 
 export function visualsOf(doc: Doc, result: SimResult | null): SimVisuals {
   if (!result) return NO_VISUALS
-  const out: SimVisuals = { glow: {}, glowColor: {}, tint: {}, marks: {} }
+  const out: SimVisuals = {
+    glow: {},
+    glowColor: {},
+    tint: {},
+    marks: {},
+    water: waterOf(doc, result),
+  }
   const mark = (part: string, m: Mark) => (out.marks[part] ??= []).push(m)
   const anchorOf = (id: string) =>
     Object.hasOwn(doc.anchors, id) ? doc.anchors[id as keyof Doc["anchors"]] : undefined

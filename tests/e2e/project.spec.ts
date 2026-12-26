@@ -35,7 +35,7 @@ async function importSample(page: Page) {
   await expect(dialog).toBeHidden({ timeout: 15_000 }) // see import.spec.ts
 }
 
-/** An empty but valid scene.json (the current format, v3) named `name`. */
+/** An empty but valid scene.json (the current format, v4) named `name`. */
 const emptyScene = (name: string) =>
   JSON.stringify({
     format: "studiovd",

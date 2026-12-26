@@ -47,4 +47,18 @@ describe("frozen scene.json fixtures", () => {
     const v3 = JSON.parse(bytes.toString("utf8")) as Record<string, unknown>
     expect(opened.document).toEqual({ ...v3, schemaVersion: 4 })
   })
+
+  it("opens a Phase 16 file (v3, saved by 0.2.2) as v4, unchanged and without BOM records", () => {
+    const bytes = fixture("phase16-v3.scene.json")
+    const opened = openSceneBytes(new Uint8Array(bytes), "0.2.2")
+    if (!opened.ok) throw new Error(JSON.stringify(opened.problems))
+    expect(opened.fromVersion).toBe(3)
+    const v3 = JSON.parse(bytes.toString("utf8")) as Record<string, unknown>
+    expect(opened.document).toEqual({ ...v3, schemaVersion: 4 })
+    expect(Object.values(opened.document.parts).some((p) => p.bom)).toBe(false)
+    const saved = serializeScene(opened.document, "0.2.2")
+    if (!saved.ok) throw new Error("not saved")
+    const again = openSceneBytes(new TextEncoder().encode(saved.json), "0.2.2")
+    expect(again.ok && again.document).toEqual(opened.document)
+  })
 })

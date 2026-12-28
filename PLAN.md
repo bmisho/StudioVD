@@ -1734,4 +1734,44 @@ use box corners until a mesh is loaded (`groundContacts.ts`). The BOM lists hidd
 report's mass properties are the visible parts'. Costs accept a decimal comma, and a blank field
 removes its value. PETG 1270 kg/m³ (high), PETG-CF 1250 kg/m³ (medium; 1230-1250 published).
 
-- [ ] ⛔ 18.9 **User approval**
+- [x] 18.9 **User approval** (2026-12-26, merged as PR 5)
+
+## Phase 19: Electrical checks and sweeps (0.3)
+
+From the same specification: "will it work before I order parts", answered with the solver as it
+is. The clock and water phases (17.2-17.7) already cover the audit's time run and its trace plot;
+the chip maker (17.8) already has a linear regulator, so no LDO block here. Approved by the
+owner on 2026-12-26.
+
+- [x] 19.1 Switching converter block (`electrical.converter`: buck, boost or buck-boost),
+      averaged: input power = output power / efficiency, output held while the input is in range,
+      an output current limit, a quiescent current. No ripple, inductor or switching model.
+      Known answers, and no start-up latch in Newton at zero input.
+- [x] 19.2 Battery limits: optional capacity (A·h), continuous C-rate and an open-circuit voltage
+      curve over state of charge by chemistry (each curve with source and confidence, unknown
+      ones left out). A steady solve uses the state of charge set in Properties and warns past
+      the C-rate; a Time run discharges it (`advance`) and reports when it runs out.
+- [x] 19.3 Brownout: an optional minimum voltage on boards, servos and drivers, from sourced
+      values only. Below it the block warns and names the voltage it gets.
+- [x] 19.4 Worst case: solve again with every motor and servo stalled, beside the normal result:
+      supply sag, brownouts, fuses and ratings that fail only then. Nothing is changed.
+- [x] 19.5 Power budget: per block, power in and out, now and at the worst case, with totals per
+      supply and battery life at each; in the results and in the BOM report (18.5).
+- [x] 19.6 Sweep: one or two block parameters over a range or list, solved in the worker
+      (cancellable, capped), as a pass / marginal / fail grid naming the diagnostic that failed;
+      CSV export. "Marginal" is a margin the user sets. Never changes the document.
+- [x] 19.7 Tests: known answers for each, a sweep against single solves, E2E for a sweep and the
+      budget; lint, types, unit, cargo, E2E, build. New saved fields join scene.json v4 only if
+      that is still unreleased, else v5.
+As built (2026-12-26): the sources and the converter are in `models/power.ts`. A converter's
+input counts as collapsed under its minimum or under half its unloaded voltage, which leaves one
+answer or a clear "cannot run its load" (4032 hand-solved cases: 339 did not converge before
+that). Curves: Li-ion (Chen & Rincón-Mora 2006) and lead-acid (Victron); no sourced LiFePO4 table
+was found, so it uses the fixed voltage. Sourced minimums: Uno VIN 7 V, ATmega328P 5 V pin 3.78 V
+(computed), ESP32 3V3 3.0 V, Pico VSYS 1.8 V; the stepper driver's 8 V is an estimate; servos,
+H-bridges, the Nano's VIN, the ESP32's 5V and the Pico's 3V3 pins are 0 (not set). The worst case
+stalls motors and servos as driven now: pumps and fans have no stall figure, and what is switched
+off stays off. Battery life assumes a constant current. No scene.json change: a parameter a model
+gained is added to a project's copy when it is set (`paramDefsOf`).
+
+- [ ] ⛔ 19.8 **User approval**

@@ -1,5 +1,6 @@
 import type { SceneDocument } from "@/core/schema"
 import { compileNetlist, portId, type Block, type Netlist } from "./netlist"
+import { nearLimits } from "./limits"
 import { assemble, readerFor, solveConserved, type Signals, type Solution } from "./newton"
 import { results, type SimResult } from "./results"
 import { evaluateSignals, planSignals } from "./signals"
@@ -26,6 +27,10 @@ export interface Previous {
   injected?: Injected
   /** A time run's step (Phase 17): blocks then advance their state over `dt`. */
   clock?: Clock
+  /** The worst case (PLAN 19.4): every motor and servo held still. */
+  stalled?: boolean
+  /** Also report what comes within this share of a limit, as `near` (PLAN 19.6). */
+  margin?: number
 }
 
 type Doc = Pick<SceneDocument, "schematic" | "simulation">
@@ -33,7 +38,11 @@ type Doc = Pick<SceneDocument, "schematic" | "simulation">
 export function simulate(doc: Doc, previous: Previous = {}): SimResult {
   const injected = previous.injected ?? NOTHING_INJECTED
   const netlist = compileNetlist(doc, previous.state, injected)
-  for (const b of netlist.blocks) b.inst.clock = previous.clock
+  for (const b of netlist.blocks) {
+    b.inst.clock = previous.clock
+    b.inst.stalled = previous.stalled === true
+    b.behaviour.begin?.(b.inst)
+  }
   const settings = {
     maxIterations: Math.min(doc.simulation.maxIterations, 500),
     tolerance: doc.simulation.tolerance,
@@ -89,6 +98,7 @@ export function simulate(doc: Doc, previous: Previous = {}): SimResult {
     })
   const flows = portFlows(netlist, x, signals)
   const result = results(netlist, solution, values, flows, diagnostics, (b) => readerOf(b, flows))
+  if (previous.margin) result.near = nearLimits(netlist, (b) => readerOf(b, flows), previous.margin)
   // A time run carries each memory to the next step; the results show this one's operating
   // point and hand the advanced memories on.
   if (previous.clock && solution.singularRow === null) {

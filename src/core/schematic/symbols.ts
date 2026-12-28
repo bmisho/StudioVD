@@ -14,6 +14,7 @@ const SYMBOLS: Readonly<Record<string, string>> = {
   inductor: "M0 12h6a3.5 3.5 0 0 1 7 0a3.5 3.5 0 0 1 7 0a3.5 3.5 0 0 1 7 0a3.5 3.5 0 0 1 7 0h6",
   battery: "M0 12h16M16 4v16M22 8v8M22 12h18",
   supply: `${LEADS}${RING}M20 6v5M17.5 8.5h5M17.5 16h5`,
+  converter: `${CHIP}M8 20L32 4M11 8h6M23 16h6`,
   ground: "M20 0v10M10 10h20M13 15h14M17 20h6",
   switch: "M0 12h12M28 12h12M12 12l15-8",
   led: "M0 12h14M26 12h14M14 5v14l12-7zM26 5v14M25 4l5-4M30 0h-3M30 0v3M29 7l5-4M34 3h-3M34 3v3",

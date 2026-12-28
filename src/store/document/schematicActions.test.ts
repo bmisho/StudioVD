@@ -107,4 +107,25 @@ describe("schematic actions (PLAN 11.1-11.4)", () => {
     s().setNodeParam(res, "powerRating", null)
     expect(node()?.paramValues).toEqual({})
   })
+
+  it("sets a parameter its model gained after the project copied the block (PLAN 19)", () => {
+    const { store, s, add } = setup()
+    const bat = add("electrical.battery@1")
+    const old = structuredClone(s().doc)
+    for (const def of Object.values(old.schematic.blockDefs))
+      def.params = def.params.filter((p) => p.key === "emf" || p.key === "rInternal")
+    store.setState({ doc: old })
+    s().setNodeParam(bat, "capacity", -1) // not a value it takes: nothing changes
+    expect(s().doc).toBe(old)
+    s().setNodeParam(bat, "capacity", 2)
+    const { nodes, blockDefs } = s().doc.schematic
+    expect(nodes[bat]?.paramValues).toEqual({ capacity: 2 })
+    expect(Object.values(blockDefs)[0]?.params.map((p) => p.key)).toEqual([
+      "emf",
+      "rInternal",
+      "capacity",
+    ])
+    store.temporal.getState().undo()
+    expect(s().doc).toBe(old)
+  })
 })

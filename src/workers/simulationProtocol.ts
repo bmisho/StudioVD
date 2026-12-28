@@ -1,4 +1,6 @@
 import type { SceneDocument } from "@/core/schema"
+import type { PowerBudget } from "@/core/sim/analysis/powerBudget"
+import type { Sweep, SweepSpec } from "@/core/sim/analysis/sweep"
 import type { SimResult } from "@/core/sim/engine/results"
 import type { TimeRun } from "@/core/sim/engine/timeRun"
 import type { Injected, SignalValue } from "@/core/sim/engine/types"
@@ -12,9 +14,15 @@ export interface SimulationRequest {
   injected: Injected
   /** A time run instead of one steady solve (Phase 17): s. */
   run?: { duration: number; dt: number; sampleEvery: number }
+  /** Instead: the power budget, now and in the worst case (PLAN 19.5). */
+  budget?: true
+  /** Instead: a sweep over parameters (PLAN 19.6). */
+  sweep?: SweepSpec
 }
 
 export type SimulationReply =
   | { id: number; ok: true; result: SimResult; ms: number }
   | { id: number; ok: true; run: TimeRun; ms: number }
+  | { id: number; ok: true; budget: PowerBudget; ms: number }
+  | { id: number; ok: true; sweep: Sweep; ms: number }
   | { id: number; ok: false; message: string }

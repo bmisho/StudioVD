@@ -1,6 +1,7 @@
 import type { BlockDef } from "@/core/schema"
 import { findModel } from "../../models/registry"
 import type { Behaviour } from "../types"
+import { chipBehaviour } from "./chip"
 import { DRIVER_BEHAVIOURS } from "./drivers"
 import { ELECTRICAL_BEHAVIOURS } from "./electrical"
 import { ELECTROMECH_BEHAVIOURS } from "./electromech"
@@ -28,7 +29,8 @@ export const BEHAVIOURS: Readonly<Record<string, Behaviour>> = {
  * program; undefined for a model this app does not know (a diagnostic, never a crash).
  */
 export function behaviourOf(def: BlockDef): Behaviour | undefined {
-  if (def.simModel === undefined) return programBehaviour(def)
+  if (def.simModel === undefined)
+    return def.chip ? chipBehaviour(def, def.chip) : programBehaviour(def)
   const model = findModel(def.simModel)
   if (!model) return undefined
   if (model.programmable) return programBehaviour(def)

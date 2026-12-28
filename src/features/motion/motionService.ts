@@ -7,7 +7,7 @@ import { assetCache } from "@/features/viewport/parts/assetCache"
 import { partObstacles } from "@/features/viewport/parts/partObstacles"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { useMotionStore } from "@/store/session/motionStore"
-import { motionCheck } from "./motionCheck"
+import { motionCheck } from "./motionSweep"
 import { solidOf } from "./solid"
 
 // Runs a motion check on the main thread, where the meshes and their BVHs are, a few

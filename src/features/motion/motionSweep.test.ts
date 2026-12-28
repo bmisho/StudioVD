@@ -5,7 +5,7 @@ import { newId, type Connector, type ConnectorId, type Part } from "@/core/schem
 import { jointSweep } from "@/core/physics/jointSweep"
 import { physicsModelFromDocument } from "@/core/physics/physicsModel"
 import { mechanism } from "@/features/physics/testing/mechanism"
-import { motionCheck } from "./motionCheck"
+import { motionCheck } from "./motionSweep"
 import type { MotionInput } from "./motionTypes"
 import { solidOf } from "./solid"
 

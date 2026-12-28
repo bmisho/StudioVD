@@ -1,5 +1,6 @@
 import type { SceneDocument } from "@/core/schema"
 import { cancelTimeRun } from "@/features/simulation/timeRunService"
+import { useChipMakerStore } from "@/store/session/chipMakerStore"
 import type { ProjectDeps } from "./projectDeps"
 
 /**
@@ -12,6 +13,7 @@ export function switchDocument(deps: ProjectDeps, doc: SceneDocument, saved: boo
   deps.document.getState().replaceDocument(doc)
   deps.history.clear()
   deps.session.getState().resetForDocument()
+  useChipMakerStore.getState().close()
   cancelTimeRun() // a time run belongs to the document it ran
   deps.retainAssets(new Set([...Object.keys(doc.assets), ...Object.keys(doc.textures)]))
   deps.fitAll()

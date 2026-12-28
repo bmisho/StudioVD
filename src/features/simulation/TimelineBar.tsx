@@ -30,10 +30,13 @@ export function TimelineBar() {
     const portOf = (t: (typeof traces)[number]) => {
       const node = schematic.nodes[t.node as NodeId]
       const def = node ? schematic.blockDefs[node.blockDefId] : undefined
-      const port = def?.ports.find((p) => p.key === t.port)
+      // What a chip's program sets a pin to (`set:OUT`): a level or duty, not the pin's volts.
+      const set = t.port.startsWith("set:")
+      const key = set ? t.port.slice(4) : t.port
+      const port = def?.ports.find((p) => p.key === key)
       return {
-        name: `${node?.label ?? "?"} ${port?.name.toLowerCase() ?? t.port}`,
-        unit: port?.unit ?? "",
+        name: `${node?.label ?? "?"} ${port?.name.toLowerCase() ?? key}`,
+        unit: set ? "" : (port?.unit ?? ""),
       }
     }
     return traces.map(portOf)

@@ -1662,11 +1662,23 @@ same `state` memories relays and stalls already use.
       120 mm: about 650 L/h in, flooded in 66 s, held at 130 mm, 29 min to drain. The fill
       tube ends above the water (an outlet under water would siphon the tray back). The pump
       runs the whole run: switching it off on a timer waits for the chip maker (17.8).
-- [ ] 17.8 Chip maker: Add block › New chip…: name, pins (power in, ground, digital in/out,
+- [x] 17.8 Chip maker: Add block › New chip…: name, pins (power in, ground, digital in/out,
       analog in/out, current sink), parameters, and a behaviour from templates (logic, timer:
       on-delay/off-delay/astable, counter, comparator with hysteresis, state machine as a
       table) compiled to the program language, which gains `time`, `dt` and remembered
-      values (`prev(name, start)`).
+      values (`prev(name, start)`). As built (owner, 2026-12-26: pins drive the circuit): a
+      chip is a black box with `BlockDef.chip` (scene.json v4, shared with Phase 18): each
+      electrical pin has a kind (power in, ground, digital in/out, analog in/out, current
+      sink) whose circuit law and derivatives are stamped (`core/sim/chip/pinLaws.ts`) and
+      whose ratings are checked (brownout, over-voltage, over-current, clipping, compliance);
+      outputs draw what they source from their power pin. Templates: on-delay, off-delay,
+      oscillator, toggle, counter, comparator, voltage regulator, constant-current driver; a
+      state machine is a table. All compile to the program (`compile.ts`), which also has
+      `rises(name)` and `falls(name)`. Remembered values commit once per step of a Time run,
+      or once per re-solve without one, so delays move only in a run. Renamed pins keep their
+      wires. Limits: a program sees pin voltages through the signal rounds, so a fast analog
+      feedback loop (an op-amp) may not settle; output current limits warn, they do not
+      clamp; chips stay in their project (not in saved components).
 - [ ] 17.9 Editable electrical models: "Make editable" copies a built-in block into a custom
       block (same pins and parameters, its behaviour as a program where the program language
       can say it); parameter presets ("My 5 mm red LED") saved per machine.

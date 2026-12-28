@@ -103,3 +103,46 @@ describe("behaviour check (PLAN 11.5)", () => {
     expect(r.error?.message).toMatch(/^Line 1, column \d+:/)
   })
 })
+
+describe("remembered values (PLAN 17.8)", () => {
+  const run = (source: string, inputs: Record<string, number | boolean>, memory = {}) =>
+    Object.fromEntries(
+      runProgram(
+        parseProgram(source),
+        new Map(Object.entries(inputs)),
+        new Map(Object.entries(memory))
+      )
+    )
+
+  it("prev reads the step before, or its start, never this step's value", () => {
+    const source = "n = 7\nold = prev(n, 3 + 1)"
+    expect(run(source, {})).toEqual({ n: 7, old: 4 })
+    expect(run(source, {}, { n: 5 })).toEqual({ n: 7, old: 5 })
+    expect(parseProgram(source).remembered).toEqual(["n"])
+  })
+
+  it.each([
+    [true, false, true, false],
+    [true, true, false, false],
+    [false, true, false, true],
+    [false, false, false, false],
+  ])("now %s, before %s: rises %s, falls %s", (now, before, up, down) => {
+    const source = "up = rises(x)\ndown = falls(x)"
+    expect(run(source, { x: now }, { x: before })).toEqual({ up, down })
+  })
+
+  it("refuses anything but a name, and too many names", () => {
+    expect(() => parseProgram("a = prev(1, 0)")).toThrow(/takes a name/)
+    expect(() => parseProgram("a = prev(b)")).toThrow(/expected ","/)
+    expect(() => parseProgram("a = rises(b + 1)")).toThrow(/expected "\)"/)
+    expect(() => parseProgram("a = prev(__proto__, 0)")).toThrow(/cannot be a name/)
+    const many = Array.from({ length: 33 }, (_, i) => `a${i} = prev(a${i}, 0)`).join("\n")
+    expect(() => parseProgram(many)).toThrow(/more than 32/)
+  })
+
+  it("knows the clock's names, and a remembered name set further down", () => {
+    const def = { ports: [], params: [] }
+    expect(checkBehaviour("a = prev(b, 0) + dt * time\nb = 1", def).unknown).toEqual([])
+    expect(checkBehaviour("a = prev(c, 0)", def).unknown).toEqual(["c"])
+  })
+})

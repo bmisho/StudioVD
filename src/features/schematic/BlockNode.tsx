@@ -1,4 +1,5 @@
-import type { NodeProps } from "@xyflow/react"
+import { useUpdateNodeInternals, type NodeProps } from "@xyflow/react"
+import { useEffect } from "react"
 import { labelAt, symbolAt, type PortSpot } from "@/core/schematic/layout"
 import { SYMBOL_BOX, symbolPath } from "@/core/schematic/symbols"
 import { cn } from "@/lib/utils"
@@ -26,6 +27,10 @@ const ANCHOR_ALIGN = { start: "left", end: "right", middle: "center" } as const
 /** A schematic block: label, block name, built-in symbol and its ports (PLAN 11.3). */
 export function BlockNode({ id, data, selected }: NodeProps<BlockFlowNode>) {
   const { def, layout, label, designator, linked } = data
+  // React Flow measures ports again only when the block's size changes: a port renamed or
+  // moved in a block of the same size would lose its wire on screen.
+  const remeasure = useUpdateNodeInternals()
+  useEffect(() => remeasure(id), [remeasure, id, layout])
   return (
     <div
       className={cn(

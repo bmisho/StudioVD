@@ -1,4 +1,5 @@
 import type { Block, Netlist } from "./netlist"
+import { nodesOf } from "./wires"
 import { num, type Diagnostic, type Instance, type Reader } from "./types"
 
 // Limits (PLAN 19.3, 19.6): the least voltage a block's supply pins need, and what comes close
@@ -36,6 +37,7 @@ const MOST: Readonly<Record<string, string[]>> = {
   "electrical.led": ["ifMax"],
   "electrical.fuse": ["rating"],
   "driver.hBridge": ["maxCurrent"],
+  "cable.wire": ["maxAmps"],
 }
 
 /** Below this a supply pin is unwired or switched off, not browned out. */
@@ -86,6 +88,7 @@ const NEAR: Readonly<Record<string, string>> = {
   "current-limit": "its current limit",
   blown: "its rating",
   rating: "a rating",
+  "wire-current": "what its wire may carry",
 }
 
 /** What passes every limit as it is, but not with `margin` (0 to 1) taken off each. */
@@ -104,7 +107,7 @@ export function nearLimits(
         code,
         severity: "info" as const,
         message: `${block.inst.label} is within ${Number((margin * 100).toPrecision(3))} % of ${NEAR[code] ?? "a limit"}.`,
-        nodes: [block.inst.node],
+        nodes: nodesOf(block),
       }))
   })
 }

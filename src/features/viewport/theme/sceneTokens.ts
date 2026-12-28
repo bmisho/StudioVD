@@ -7,6 +7,8 @@ export const SCENE_TOKEN_VARS = {
   highlight: "--highlight-3d",
   /** Anchors the Mate tool suggests (their interface tags fit the first pick). */
   suggest: "--success",
+  /** Parts that collide in a motion check (PLAN 20.4). */
+  clash: "--destructive",
   edge: "--edge-3d",
   gridMinor: "--grid-minor",
   gridMajor: "--grid-major",

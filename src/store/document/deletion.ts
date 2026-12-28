@@ -12,7 +12,7 @@ import type {
   SceneDocument,
 } from "@/core/schema"
 import { pruneComponents } from "./componentUpkeep"
-import { pruneConnectors } from "./connectorActions"
+import { pruneCableWires, pruneConnectors } from "./connectorActions"
 
 // Deletion steps on an immer draft, so one store action can combine them in ONE undo entry.
 
@@ -85,5 +85,6 @@ export function removeSchematic(
     if (instance?.nodeId === id) delete instance.nodeId
     delete doc.schematic.nodes[id]
   }
+  pruneCableWires(doc)
   pruneComponents(doc) // components forget the bindings that went
 }

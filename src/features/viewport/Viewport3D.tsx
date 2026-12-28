@@ -7,6 +7,7 @@ import { AnchorToolHint } from "@/features/assembly/AnchorToolHint"
 import { GlyphScaler } from "@/features/assembly/GlyphScaler"
 import { MatePreview } from "@/features/assembly/MatePreview"
 import { InsertionGhost } from "@/features/library/InsertionGhost"
+import { MotionGhosts } from "@/features/motion/MotionGhosts"
 import { CogMarker } from "./mass/CogMarker"
 import { MateToolHint } from "@/features/assembly/MateToolHint"
 import { InterferencePanel } from "@/features/physics/InterferencePanel"
@@ -81,6 +82,7 @@ export function Viewport3D() {
           <GlyphScaler />
           <BoxSelect />
           {!testMode && <CogMarker />}
+          {!testMode && <MotionGhosts />}
           {testMode && (
             <Suspense fallback={null}>
               <PhysicsLayer />

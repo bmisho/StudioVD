@@ -12,6 +12,8 @@ import {
   serializeScene,
   type AnchorId,
   type ConnectorId,
+  type EdgeId,
+  type NodeId,
   type PartId,
 } from "@/core/schema"
 import { createDocumentStore } from "./documentStore"
@@ -169,5 +171,69 @@ describe("cable colour, waypoints and the tree (PLAN 16.3)", () => {
     store.getState().updateConnector(id, { lengthMm: 10 })
     const marked = row()
     expect(marked?.kind === "connector" && marked.shortMm).toBeGreaterThan(0)
+  })
+})
+
+describe("schematic wires in cables (PLAN 20.6)", () => {
+  /** Two cables, and a battery joined to a resistor by two wires. */
+  async function wired() {
+    const { store, anchors } = await threeAnchors()
+    const [a, b, c] = anchors as [AnchorId, AnchorId, AnchorId]
+    const s = store.getState()
+    const one = s.addConnector("cable", [a, b]) as ConnectorId
+    const two = s.addConnector("cable", [b, c]) as ConnectorId
+    const add = (model: string) => s.addBlock(model, { x: 0, y: 0 }) as NodeId
+    const [supply, load] = [add("electrical.supply@1"), add("electrical.resistor@1")]
+    const wire = (from: string, to: string) =>
+      s.connectPorts({ node: supply, port: from }, { node: load, port: to }) as EdgeId
+    return { store, one, two, supply, out: wire("pos", "a"), back: wire("neg", "b") }
+  }
+
+  it("carries at most one per conductor, each in one cable, and saves", async () => {
+    const { store, one, two, out, back } = await wired()
+    const s = store.getState()
+    s.setCableWires(one, [out, back]) // one conductor
+    expect(cableOf(store, one).wires).toBeUndefined()
+    s.updateConnector(one, { conductors: 2 })
+    s.setCableWires(one, [out, back])
+    expect(cableOf(store, one).wires).toEqual([out, back])
+    roundTrips(store, "wired")
+    s.setCableWires(two, [back]) // moves over
+    expect(cableOf(store, one).wires).toEqual([out])
+    expect(cableOf(store, two).wires).toEqual([back])
+    store.temporal.getState().undo()
+    expect(cableOf(store, one).wires).toEqual([out, back])
+    s.updateConnector(one, { conductors: 1 })
+    expect(cableOf(store, one).wires).toEqual([out])
+    roundTrips(store, "one conductor")
+    s.setCableWires(one, [])
+    expect("wires" in cableOf(store, one)).toBe(false)
+  })
+
+  it("forgets a wire that is deleted, alone or with its block", async () => {
+    const { store, one, two, supply, out, back } = await wired()
+    const s = store.getState()
+    s.setCableWires(one, [out])
+    s.setCableWires(two, [back])
+    s.deleteSchematic([], [out])
+    expect(cableOf(store, one).wires).toBeUndefined()
+    s.deleteSchematic([supply], [])
+    expect(cableOf(store, two).wires).toBeUndefined()
+    roundTrips(store, "deleted")
+  })
+
+  it("takes the user's own gauge and limits, and gives them back", async () => {
+    const { store, one } = await wired()
+    const s = store.getState()
+    s.setCableRating(one, "awg", 22)
+    s.setCableRating(one, "maxCurrentA", 1.5)
+    s.setCableRating(one, "minBendMm", 8)
+    expect(cableOf(store, one)).toMatchObject({ awg: 22, maxCurrentA: 1.5, minBendMm: 8 })
+    roundTrips(store, "rated")
+    s.setCableRating(one, "awg", 22.5)
+    s.setCableRating(one, "maxCurrentA", -1)
+    expect(cableOf(store, one)).toMatchObject({ awg: 22, maxCurrentA: 1.5 })
+    s.setCableRating(one, "awg", null)
+    expect("awg" in cableOf(store, one)).toBe(false)
   })
 })

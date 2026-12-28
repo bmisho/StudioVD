@@ -5,8 +5,8 @@ import { applyPoint, type Rigid } from "@/core/math/rigid"
 import { add, cross, dot, length, normalize, rotate, scale, sub } from "@/core/math/vec3"
 import type { Connector, Vec3 } from "@/core/schema"
 import { beltPath } from "./beltPath"
-import { clearOfParts, pinnedPoints, type ClearPoint } from "./cableClearance"
-import { buildCable, cableLayout } from "./cableMesh"
+import type { ClearPoint } from "./cableClearance"
+import { buildCable, cableLayout, clearedCable } from "./cableMesh"
 
 const originOf = (r: Rigid): Vec3 => applyPoint(r, [0, 0, 0])
 const zOf = (r: Rigid): Vec3 => rotate(r.q, [0, 0, 1])
@@ -78,15 +78,7 @@ export function connectorMesh(
   if (c.kind === "cable") {
     const laid = cableLayout(c, ends)
     if (!laid) return null
-    // Kept out of the parts (0.2.2): a twisted pair is a wire's thickness either side.
-    const points = clear
-      ? clearOfParts(
-          laid.points,
-          c.conductors === 1 ? c.outerMm / 2 : c.outerMm,
-          pinnedPoints(laid.points, c.leadMm, ends.slice(1, -1).map(originOf), 2),
-          clear
-        )
-      : laid.points
+    const points = clear ? clearedCable(c, laid.points, ends, clear) : laid.points
     const b = new BodyBuilder()
     buildCable(b, c, { ...laid, points })
     return outward(b.build())

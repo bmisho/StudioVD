@@ -1,9 +1,18 @@
-import type { BlockDef, Domain, Medium, ParamValue, SceneDocument } from "@/core/schema"
+import type {
+  BlockDef,
+  Domain,
+  EdgeId,
+  Medium,
+  NodeId,
+  ParamValue,
+  SceneDocument,
+} from "@/core/schema"
 import { CONSERVED_DOMAINS } from "@/core/schema/schematic"
 import { paramDefsOf } from "../models/registry"
 import { effectiveParam } from "../params"
 import { behaviourOf } from "./behaviours"
 import { groundingDiagnostics } from "./grounding"
+import { wireBlock, type WireRuns } from "./wires"
 import {
   NOTHING_INJECTED,
   type Behaviour,
@@ -42,6 +51,8 @@ export interface Block {
   branches: number
   /** Inputs fed through a gain (light paths from 3D), by port key. */
   gains: Record<string, number>
+  /** Only a wire a cable carries (`wires.ts`): the cable, and the blocks at the wire's ends. */
+  carried?: { cable: string; joins: NodeId[] }
 }
 
 export interface Netlist {
@@ -51,7 +62,8 @@ export interface Netlist {
   diagnostics: Diagnostic[]
 }
 
-type Schematic = Pick<SceneDocument, "schematic">
+/** The schematic, and which of its wires run in cables (PLAN 20.6). */
+type Schematic = Pick<SceneDocument, "schematic"> & { wires?: WireRuns }
 
 function find(parent: number[], i: number): number {
   let r = i
@@ -97,12 +109,16 @@ export function compileNetlist(
   }
   const parent = domains.map((_, i) => i)
   const drivers = new Map<string, string>()
+  const carried: { id: EdgeId; a: number; b: number; joins: NodeId[] }[] = []
   for (const e of Object.values(edges)) {
     const [a, b] = [
       index.get(portId(e.source, e.sourcePort)),
       index.get(portId(e.target, e.targetPort)),
     ]
-    if (a !== undefined && b !== undefined) parent[find(parent, a)] = find(parent, b)
+    const run = doc.wires && Object.hasOwn(doc.wires, e.id) ? doc.wires[e.id] : undefined
+    if (a !== undefined && b !== undefined && run && domains[a] === "electrical")
+      carried.push({ id: e.id, a, b, joins: [...new Set([e.source, e.target])] })
+    else if (a !== undefined && b !== undefined) parent[find(parent, a)] = find(parent, b)
     else drivers.set(portId(e.target, e.targetPort), portId(e.source, e.sourcePort))
   }
   // Inputs driven from 3D: a value of their own, or another block's output through a gain.
@@ -172,6 +188,12 @@ export function compileNetlist(
       if (net) net.reference = true
     }
     blocks.push(block)
+  }
+  for (const { id, a, b, joins } of carried) {
+    const run = doc.wires?.[id]
+    const [na, nb] = [netOf.get(find(parent, a)), netOf.get(find(parent, b))]
+    if (run && na !== undefined && nb !== undefined)
+      blocks.push(wireBlock(id, run, { a: na, b: nb }, joins))
   }
   diagnostics.push(...groundingDiagnostics(nets, blocks, media, index))
   for (const block of blocks) {

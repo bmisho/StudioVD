@@ -1,9 +1,8 @@
-import type { SceneDocument } from "@/core/schema"
 import type { SimResult } from "./results"
 import { simulate } from "./simulate"
 import { NOTHING_INJECTED, type Injected } from "./types"
 
-type Doc = Pick<SceneDocument, "schematic" | "simulation">
+type Doc = Parameters<typeof simulate>[0]
 
 /** Longest run and finest step a time run accepts (a run is solves, one per step). */
 export const TIME_RUN_LIMITS = { maxSteps: 200_000, maxSamples: 4000, minDt: 1e-4 } as const

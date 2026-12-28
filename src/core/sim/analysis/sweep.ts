@@ -1,4 +1,4 @@
-import type { ParamDef, SceneDocument } from "@/core/schema"
+import type { ParamDef } from "@/core/schema"
 import { simulate } from "../engine/simulate"
 import { NOTHING_INJECTED, type Injected } from "../engine/types"
 import { paramValue } from "../params"
@@ -7,7 +7,7 @@ import { worstCase } from "./worstCase"
 // Sweeps (PLAN 19.6): the same circuit solved over one or two parameters' values. Every point
 // starts afresh, so its answer does not depend on the order; the document never changes.
 
-type Doc = Pick<SceneDocument, "schematic" | "simulation">
+type Doc = Parameters<typeof simulate>[0]
 
 export const SWEEP_LIMITS = { points: 2500, perAxis: 200 } as const
 

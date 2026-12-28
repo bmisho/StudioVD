@@ -13,6 +13,7 @@ import {
   type Reader,
   type SignalValue,
 } from "./types"
+import type { WireRuns } from "./wires"
 
 // One steady-state solve (PLAN 12.5): signals and the conserved system alternate until
 // neither changes, then hysteresis memories settle (and the whole repeats if one flipped).
@@ -33,7 +34,7 @@ export interface Previous {
   margin?: number
 }
 
-type Doc = Pick<SceneDocument, "schematic" | "simulation">
+type Doc = Pick<SceneDocument, "schematic" | "simulation"> & { wires?: WireRuns }
 
 export function simulate(doc: Doc, previous: Previous = {}): SimResult {
   const injected = previous.injected ?? NOTHING_INJECTED

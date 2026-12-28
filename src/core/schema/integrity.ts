@@ -1,6 +1,7 @@
 import { COLLECTION_CAPS, SCENE_LIMITS, SCHEMATIC_CAPS } from "./caps"
 import type { SceneDocument } from "./document"
 import { checkComponentRefs } from "./componentIntegrity"
+import { checkCableWires } from "./cableWires"
 import { connectorAnchors } from "./connector"
 import { checkMaterialRefs } from "./materialIntegrity"
 import { checkSchematicRefs } from "./schematicIntegrity"
@@ -109,6 +110,7 @@ export function checkIntegrity(doc: SceneDocument, maxProblems = 50): DocumentPr
   checkComponentRefs(doc, report)
   checkSchematicRefs(doc, report)
   checkBindingRefs(doc, report)
+  checkCableWires(doc, report)
   for (const [key, c] of Object.entries(doc.connectors)) {
     const ends = connectorAnchors(c)
     ends.forEach((a, i) => {

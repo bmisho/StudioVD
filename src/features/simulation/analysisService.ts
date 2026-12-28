@@ -1,6 +1,7 @@
 import type { PowerBudget } from "@/core/sim/analysis/powerBudget"
 import type { Sweep, SweepSpec } from "@/core/sim/analysis/sweep"
 import { sampleNow } from "@/features/bindings/bindingSampler"
+import { solverDocument } from "./solverDocument"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { useSimulationStore } from "@/store/session/simulationStore"
 import type { SimulationReply, SimulationRequest } from "@/workers/simulationProtocol"
@@ -44,7 +45,7 @@ function ask<T>(
   const { doc } = useDocumentStore.getState()
   const request: SimulationRequest = {
     id: 1,
-    doc: { schematic: doc.schematic, simulation: doc.simulation },
+    doc: solverDocument(doc),
     state: useSimulationStore.getState().result?.state ?? {},
     injected: sampleNow(),
     ...what,

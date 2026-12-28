@@ -1,6 +1,7 @@
 export * from "./assembly"
 export * from "./binding"
 export * from "./bom"
+export * from "./cableWires"
 export * from "./caps"
 export * from "./component"
 export * from "./componentIntegrity"

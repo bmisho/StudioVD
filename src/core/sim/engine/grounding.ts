@@ -2,6 +2,7 @@ import type { Domain, Medium, NodeId } from "@/core/schema"
 import { DOMAIN_LOOK } from "@/core/schematic/domainLook"
 import type { Block, Net } from "./netlist"
 import type { Diagnostic } from "./types"
+import { nodesOf } from "./wires"
 
 // Islands of nets a block joins in one domain (PLAN 12.2): an island needs a reference (a
 // ground, a frame, the atmosphere) or its efforts are undefined; a fluid island has one medium.
@@ -45,14 +46,17 @@ export function groundingDiagnostics(
     islands.set(r, island)
   })
   for (const b of blocks)
-    for (const n of Object.values(b.nets)) islands.get(root(parent, n))?.nodes.add(b.inst.node)
+    for (const n of Object.values(b.nets))
+      for (const node of nodesOf(b)) islands.get(root(parent, n))?.nodes.add(node)
 
+  // Joined through a cable's wire counts as wired.
+  const carried = new Set(blocks.flatMap((b) => (b.carried ? Object.values(b.nets) : [])))
   const referenced = new Set(nets.filter((n) => n.reference).map((n) => n.domain))
   const missing = new Map<Domain, Set<NodeId>>()
   const out: Diagnostic[] = []
   for (const island of islands.values()) {
     const domain = nets[island.nets[0] ?? 0]?.domain ?? "electrical"
-    const wired = island.nets.some((n) => (nets[n]?.ports.length ?? 0) > 1)
+    const wired = island.nets.some((n) => (nets[n]?.ports.length ?? 0) > 1 || carried.has(n))
     const hasReference = island.nets.some((n) => nets[n]?.reference)
     if (wired && !hasReference) {
       if (!referenced.has(domain)) {

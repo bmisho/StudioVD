@@ -1,4 +1,4 @@
-import type { BlockDef, SceneDocument, SchematicNode } from "@/core/schema"
+import type { BlockDef, EdgeId, SceneDocument, SchematicNode } from "@/core/schema"
 import { paramDefsOf } from "../models/registry"
 import { effectiveParam } from "../params"
 import type { SimResult } from "../engine/results"
@@ -99,6 +99,14 @@ export function powerBudget(doc: Doc, now: SimResult, worst: WorstCase): PowerBu
     const [a, b] = [drawn(def, node.id, now), drawn(def, node.id, worst.result)]
     if (Math.abs(a) > TINY || Math.abs(b) > TINY) loads.push({ ...row, now: a, worst: b })
   }
+  // A cable's wires lose power too: one line per cable, all its wires together.
+  const cables = new Map<string, LoadRow>()
+  for (const [id, w] of Object.entries(now.wires)) {
+    const at = worst.result.wires[id as EdgeId]?.watts ?? 0
+    const row = cables.get(w.cable) ?? { node: id, label: `${w.label} (cable)`, now: 0, worst: 0 }
+    cables.set(w.cable, { ...row, now: row.now + w.watts, worst: row.worst + at })
+  }
+  for (const row of cables.values()) if (row.now > TINY || row.worst > TINY) loads.push(row)
   loads.sort((a, b) => b.worst - a.worst)
   const sum = (of: (s: SourceRow) => PowerPoint) =>
     sources.reduce((t, s) => t + Math.max(0, of(s).power), 0)

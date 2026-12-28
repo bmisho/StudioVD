@@ -1,5 +1,11 @@
 import { z } from "zod"
-import { AnchorIdSchema, ConnectorIdSchema, MaterialIdSchema, type AnchorId } from "./ids"
+import {
+  AnchorIdSchema,
+  ConnectorIdSchema,
+  EdgeIdSchema,
+  MaterialIdSchema,
+  type AnchorId,
+} from "./ids"
 import { NameSchema } from "./primitives"
 
 /** Most ends a belt may wrap (pulleys and idlers). */
@@ -76,6 +82,13 @@ export const ConnectorSchema = z.discriminatedUnion("kind", [
       slack: z.enum(CABLE_SLACK),
       /** How far it leaves each end straight before it bends. */
       leadMm: z.number().nonnegative().max(1e5),
+      /** The schematic wires it carries, one per conductor at most (v4, PLAN 20.6). */
+      wires: z.array(EdgeIdSchema).max(2).optional(),
+      /** Its conductors' size; absent: the hook-up wire size nearest its diameter. */
+      awg: z.number().int().min(0).max(40).optional(),
+      /** The user's own limits, over the sourced ones: A per conductor, mm inside the bend. */
+      maxCurrentA: size(1e4).optional(),
+      minBendMm: size(1e4).optional(),
     })
     .strict(),
 ])

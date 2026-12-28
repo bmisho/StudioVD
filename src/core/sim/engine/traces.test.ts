@@ -9,6 +9,7 @@ const sample = (signals: SimResult["signals"]): SimResult => ({
   ports: {},
   signals,
   power: {},
+  wires: {},
   supplied: 0,
   dissipated: 0,
   diagnostics: [],

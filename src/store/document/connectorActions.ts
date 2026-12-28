@@ -11,6 +11,7 @@ import {
   COLLECTION_CAPS,
   ConnectorSchema,
   connectorAnchors,
+  isElectricalWire,
   newId,
   type AnchorId,
   type Connector,
@@ -60,11 +61,24 @@ export function pruneConnectors(doc: Draft<SceneDocument>): void {
   }
 }
 
+/** Cables stop carrying schematic wires that went (PLAN 20.6); the cables stay. */
+export function pruneCableWires(doc: Draft<SceneDocument>): void {
+  for (const c of Object.values(doc.connectors)) {
+    if (c.kind !== "cable" || !c.wires) continue
+    const left = c.wires.filter((id) => isElectricalWire(doc, id))
+    if (left.length === c.wires.length) continue
+    if (left.length > 0) c.wires = left
+    else delete c.wires
+  }
+}
+
 function patched(c: Connector, patch: ConnectorPatch): Connector {
   const { radii, ...rest } = patch
   const next = { ...c, ...rest } as Connector
   if (next.kind === "belt" && radii)
     next.ends = next.ends.map((e, i) => ({ ...e, radiusMm: radii[i] ?? e.radiusMm }))
+  if (next.kind === "cable" && next.wires && next.wires.length > next.conductors)
+    next.wires = next.wires.slice(0, next.conductors)
   return next
 }
 

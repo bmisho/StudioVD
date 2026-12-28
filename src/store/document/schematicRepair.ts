@@ -1,5 +1,6 @@
 import type { Draft } from "immer"
 import { connectionProblem } from "@/core/sim/connections"
+import { pruneCableWires } from "./connectorActions"
 import { pruneComponents } from "./componentUpkeep"
 import { paramValue } from "@/core/sim/params"
 import type {
@@ -68,5 +69,6 @@ export function keepFittingWires(doc: Draft<SceneDocument>, def: BlockDefId): vo
     )
     if (lost) delete doc.bindings[id as BindingId]
   }
+  pruneCableWires(doc)
   pruneComponents(doc)
 }

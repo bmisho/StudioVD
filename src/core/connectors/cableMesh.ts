@@ -3,6 +3,7 @@ import { frames, tube } from "@/core/generators/mesh/sweep"
 import type { Rigid } from "@/core/math/rigid"
 import { add, cross, length, scale, sub } from "@/core/math/vec3"
 import type { Connector, Vec3 } from "@/core/schema"
+import { clearOfParts, pinnedPoints, type ClearPoint } from "./cableClearance"
 import { cableRoute, polylineLength } from "./cableRoute"
 import { layCable, type LaidCable } from "./cableSlack"
 
@@ -16,6 +17,27 @@ export function cableLayout(c: Cable, ends: readonly Rigid[]): LaidCable | null 
   if (spans.length === 0) return null
   return layCable(spans, c.lengthMm, c.slack, c.outerMm)
 }
+
+/** How far a cable reaches from its centreline: a twisted pair is a wire's thickness either side. */
+export const cableRadiusMm = (c: Pick<Cable, "outerMm" | "conductors">): number =>
+  c.conductors === 1 ? c.outerMm / 2 : c.outerMm
+
+/** Which points of a laid cable never give way: its ends, their leads, its waypoints. */
+export const cablePins = (c: Cable, points: readonly Vec3[], ends: readonly Rigid[]) =>
+  pinnedPoints(
+    points,
+    c.leadMm,
+    ends.slice(1, -1).map((e) => e.t),
+    2
+  )
+
+/** A laid centreline kept out of the parts (0.2.2), as it is drawn in design mode. */
+export const clearedCable = (
+  c: Cable,
+  points: readonly Vec3[],
+  ends: readonly Rigid[],
+  clear: ClearPoint
+): Vec3[] => clearOfParts(points, cableRadiusMm(c), cablePins(c, points, ends), clear)
 
 /** `points` resampled to at least `count` points along their length. */
 function resampled(points: readonly Vec3[], count: number): Vec3[] {

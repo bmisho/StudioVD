@@ -1,6 +1,7 @@
 import { visualsOf } from "@/core/bindings/visuals"
 import { sampleNow } from "@/features/bindings/bindingSampler"
 import { useSimVisualStore } from "@/features/bindings/simVisualStore"
+import { solverDocument } from "./solverDocument"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { useSimulationStore } from "@/store/session/simulationStore"
 import { useTimeRunStore } from "@/store/session/timeRunStore"
@@ -37,7 +38,7 @@ export function startTimeRun(): void {
   const { doc } = useDocumentStore.getState()
   const request: SimulationRequest = {
     id: 1,
-    doc: { schematic: doc.schematic, simulation: doc.simulation },
+    doc: solverDocument(doc),
     state: {},
     injected: sampleNow(),
     run: { duration, dt, sampleEvery: Math.max(dt, duration / SAMPLES) },

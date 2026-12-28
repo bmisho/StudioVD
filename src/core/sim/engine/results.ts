@@ -1,9 +1,10 @@
-import type { Medium } from "@/core/schema"
+import type { EdgeId, Medium } from "@/core/schema"
 import { density } from "./fluid"
 import { findingsOf } from "./limits"
 import { portId, type Block, type Netlist } from "./netlist"
 import type { Solution } from "./newton"
 import type { Diagnostic, Reader, SignalValue } from "./types"
+import { nodesOf, type WireResult } from "./wires"
 
 // What a solve reports (PLAN 12.9): efforts and flows at every conserved port, signal values,
 // the power each block takes, and the findings, each mapped to its blocks.
@@ -22,6 +23,8 @@ export interface SimResult {
   signals: Record<string, SignalValue>
   /** Power each block takes, W (negative: it supplies). */
   power: Record<string, number>
+  /** Schematic wires that run in cables (PLAN 20.6). */
+  wires: Record<EdgeId, WireResult>
   supplied: number
   dissipated: number
   diagnostics: Diagnostic[]
@@ -56,7 +59,7 @@ export function results(
       code: "singular",
       severity: "error",
       message: `No single answer at ${blocks.map((b) => b.inst.label).join(", ") || "one net"}: ideal sources in parallel, a loop of shorts, or one axis held twice.`,
-      nodes: blocks.map((b) => b.inst.node),
+      nodes: [...new Set(blocks.flatMap(nodesOf))],
     })
   } else if (!solution.converged)
     diagnostics.push({
@@ -67,10 +70,27 @@ export function results(
     })
   const ports: Record<string, PortResult> = {}
   const power: Record<string, number> = {}
+  const wires: SimResult["wires"] = {}
   let supplied = 0
   let dissipated = 0
   for (const block of netlist.blocks) {
     const r = readerOf(block)
+    for (const d of findingsOf(block, block.inst, r))
+      diagnostics.push({ ...d, nodes: nodesOf(block) })
+    if (block.carried) {
+      const [amps, volts] = [r.flow("a"), r.e("a") - r.e("b")]
+      const watts = amps * volts
+      const id = block.inst.node as unknown as EdgeId
+      wires[id] = {
+        cable: block.carried.cable,
+        label: block.inst.label,
+        amps,
+        drop: Math.abs(volts),
+        watts,
+      }
+      dissipated += watts
+      continue
+    }
     let p = 0
     for (const [key, n] of Object.entries(block.nets)) {
       const net = netlist.nets[n]
@@ -97,8 +117,6 @@ export function results(
     power[block.inst.node] = p
     if (p < 0) supplied -= p
     else dissipated += p
-    for (const d of findingsOf(block, block.inst, r))
-      diagnostics.push({ ...d, nodes: [block.inst.node] })
   }
   const signals: Record<string, SignalValue> = Object.fromEntries(values)
   for (const block of netlist.blocks)
@@ -112,6 +130,7 @@ export function results(
     ports,
     signals,
     power,
+    wires,
     supplied,
     dissipated,
     diagnostics,

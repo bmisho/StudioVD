@@ -1,3 +1,4 @@
+import { solverDocument } from "./solverDocument"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { documentHistory } from "@/store/document/history"
 import { useSessionStore, type SimStatus } from "@/store/session/sessionStore"
@@ -5,6 +6,7 @@ import { useSimulationStore } from "@/store/session/simulationStore"
 import { useTimeRunStore } from "@/store/session/timeRunStore"
 import type { SimResult } from "@/core/sim/engine/results"
 import type { SimulationReply, SimulationRequest } from "@/workers/simulationProtocol"
+import { wireRuns } from "@/core/connectors/cableWire"
 import { NO_VISUALS, visualsOf } from "@/core/bindings/visuals"
 import { sampleNow } from "@/features/bindings/bindingSampler"
 import { watchLiveBindings } from "@/features/bindings/liveBindings"
@@ -91,7 +93,7 @@ export function startSimulation(): () => void {
       slow = setTimeout(() => setStatus("solving"), SLOW_MS)
       const request: SimulationRequest = {
         id,
-        doc: { schematic: doc.schematic, simulation: doc.simulation },
+        doc: solverDocument(doc),
         state,
         injected: sampleNow(),
       }
@@ -106,7 +108,10 @@ export function startSimulation(): () => void {
       a.bindings !== b.bindings ||
       (Object.keys(a.bindings).length > 0 &&
         (a.parts !== b.parts || a.mates !== b.mates || a.anchors !== b.anchors))
-    if (a.schematic !== b.schematic || a.simulation !== b.simulation || moved)
+    // A cable carrying wires is part of the circuit (PLAN 20.6).
+    const cabled =
+      a.connectors !== b.connectors && JSON.stringify(wireRuns(a)) !== JSON.stringify(wireRuns(b))
+    if (cabled || a.schematic !== b.schematic || a.simulation !== b.simulation || moved)
       scheduler.changed(documentHistory.isInGesture())
   })
   const stopLive = watchLiveBindings(() => scheduler.changed(true))

@@ -30,3 +30,28 @@ export function tracesOf(run: TimeRun, want?: (port: string) => boolean): Trace[
 
 const numeric = (v: SignalValue | undefined): number =>
   typeof v === "number" ? v : typeof v === "boolean" ? Number(v) : NaN
+
+/**
+ * The lowest and highest value each trace is drawn between: one range per unit, always
+ * showing zero. Levels stay comparable with each other, and an on/off output beside them
+ * (1 against a few hundredths of a metre) does not flatten them.
+ */
+export function plotRanges(
+  traces: readonly Trace[],
+  units: readonly string[]
+): (readonly [lo: number, hi: number])[] {
+  const byUnit = new Map<string, readonly [number, number]>()
+  traces.forEach((t, k) => {
+    const unit = units[k] ?? ""
+    let [lo, hi] = byUnit.get(unit) ?? [0, 0]
+    for (const v of t.values) {
+      lo = Math.min(lo, v)
+      hi = Math.max(hi, v)
+    }
+    byUnit.set(unit, [lo, hi])
+  })
+  return traces.map((_, k) => {
+    const [lo, hi] = byUnit.get(units[k] ?? "") ?? [0, 0]
+    return [lo, hi > lo ? hi : lo + 1]
+  })
+}

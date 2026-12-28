@@ -1,30 +1,33 @@
-import { useMemo, useSyncExternalStore } from "react"
+import { useMemo, useState, useSyncExternalStore } from "react"
 import { connectorFrames, connectorSignature } from "@/core/connectors/frames"
-import type { SceneDocument } from "@/core/schema"
+import type { ClearPoint } from "@/core/connectors/cableClearance"
+import type { Rigid } from "@/core/math/rigid"
+import type { Connector, ConnectorId } from "@/core/schema"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { useSessionStore } from "@/store/session/sessionStore"
 import { assetCache } from "./assetCache"
+import { cableClearScope, type CableClearScope } from "./cableClearScope"
 import { ConnectorView } from "./ConnectorView"
 import { partObstacles } from "./partObstacles"
 import { useLiveParts } from "./useLiveParts"
 
-// Counts asset loads: a cable is cleared of parts again once their meshes are in.
+// Counts asset loads: the obstacles are gathered again once more meshes are in.
 let loads = 0
 assetCache.subscribe(() => void loads++)
 const loadCount = () => loads
 
-/** What the parts' places and shown state come to: cables clear them again when it changes. */
-const placesOf = (parts: SceneDocument["parts"]) =>
-  Object.values(parts)
-    .map(
-      (p) => `${p.id}${p.visible ? "" : "-"}${p.pose.positionMm.join()}${p.pose.quaternion.join()}`
-    )
-    .join(";")
+interface ConnectorDraw {
+  c: Connector
+  frames: Rigid[]
+  signature: string
+  clear: ClearPoint | undefined
+}
 
 /**
  * Every visible connector (PLAN 9.6), inside the pick root: at the design pose, or following
  * its parts live while test mode runs (PLAN 10.6). In design mode cables are kept out of the
- * parts (0.2.2); test mode redraws every frame, so there they follow their route as laid.
+ * parts (0.2.2), each rebuilt only when it or the parts near it change (`cableClearScope`);
+ * test mode redraws every frame, so there they follow their route as laid.
  */
 export function ConnectorsLayer() {
   const connectors = useDocumentStore((s) => s.doc.connectors)
@@ -35,27 +38,29 @@ export function ConnectorsLayer() {
   const selection = useSessionStore((s) => s.selection)
   const assets = useDocumentStore((s) => s.doc.assets)
   const loaded = useSyncExternalStore(assetCache.subscribe, loadCount)
-  const obstacles = useMemo(
-    () =>
-      testMode
-        ? null
-        : {
-            clear: partObstacles({ parts: designParts, assets }),
-            key: `${loaded}|${placesOf(designParts)}`,
-          },
-    [testMode, designParts, assets, loaded]
-  )
-  const views = useMemo(
-    () =>
-      Object.values(connectors).flatMap((c) => {
-        const frames = c.visible ? connectorFrames({ anchors, parts }, c) : null
-        if (!frames) return []
-        const clears = c.kind === "cable" ? obstacles : null
-        const signature = connectorSignature(c, frames) + (clears ? `|${clears.key}` : "")
-        return [{ c, frames, signature, clear: clears?.clear }]
-      }),
-    [connectors, anchors, parts, obstacles]
-  )
+  const obstacles = useMemo(() => {
+    if (testMode) return null
+    void loaded // partObstacles reads the meshes from the asset cache: gather again on a load
+    return partObstacles({ parts: designParts, assets })
+  }, [testMode, designParts, assets, loaded])
+  // Each cable's last clearance scope: a cache, written only by the memo below.
+  const [scopes] = useState(() => new Map<ConnectorId, CableClearScope>())
+  const views = useMemo((): ConnectorDraw[] => {
+    const kept = new Set<ConnectorId>()
+    const out = Object.values(connectors).flatMap((c): ConnectorDraw[] => {
+      const frames = c.visible ? connectorFrames({ anchors, parts }, c) : null
+      if (!frames) return []
+      const base = connectorSignature(c, frames)
+      if (c.kind !== "cable" || !obstacles)
+        return [{ c, frames, signature: base, clear: undefined }]
+      const scope = cableClearScope(scopes.get(c.id), base, obstacles)
+      scopes.set(c.id, scope)
+      kept.add(c.id)
+      return [{ c, frames, signature: scope.signature, clear: scope.clear }]
+    })
+    for (const id of scopes.keys()) if (!kept.has(id)) scopes.delete(id)
+    return out
+  }, [connectors, anchors, parts, obstacles, scopes])
   const selected = useMemo(
     () => new Set(selection.flatMap((s) => (s.kind === "connector" ? [s.id] : []))),
     [selection]

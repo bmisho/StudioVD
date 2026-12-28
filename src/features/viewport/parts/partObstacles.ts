@@ -9,6 +9,8 @@ import { assetCache } from "./assetCache"
 const MARGIN = 0.15
 
 interface Obstacle {
+  /** The part's id, asset and pose, as text: what `near` reports. */
+  key: string
   geometry: BufferGeometry
   toWorld: Matrix4
   toLocal: Matrix4
@@ -32,12 +34,23 @@ function faceNormal(g: BufferGeometry, face: number, out: Vector3): Vector3 {
   return out
 }
 
+export interface PartObstacles {
+  /** Moves a point that is inside a part, or nearer its surface than `radius`, out of it. */
+  clear: ClearPoint
+  /**
+   * The obstacles whose world box meets `box`, as text. `clear` skips every obstacle whose box
+   * is more than the radius from the point, so for points whose radius cubes all lie in `box`,
+   * equal text means equal answers: a cable rebuilds only when parts near it change.
+   */
+  near: (box: Box3) => string
+}
+
 /**
  * Every visible part with its loaded mesh, as obstacles for cables (0.2.2): `clear` moves a
  * point that is inside a part, or nearer its surface than a cable's radius, out along the
  * surface's normal. Parts still drawn as their box (not loaded) are left out.
  */
-export function partObstacles(doc: Pick<SceneDocument, "parts" | "assets">): ClearPoint {
+export function partObstacles(doc: Pick<SceneDocument, "parts" | "assets">): PartObstacles {
   const obstacles: Obstacle[] = []
   for (const part of Object.values(doc.parts)) {
     const asset =
@@ -52,9 +65,13 @@ export function partObstacles(doc: Pick<SceneDocument, "parts" | "assets">): Cle
       new Vector3(1, 1, 1)
     )
     const box = (geometry.boundingBox ?? new Box3()).clone().applyMatrix4(toWorld)
-    obstacles.push({ geometry, toWorld, toLocal: toWorld.clone().invert(), box })
+    const { positionMm, quaternion } = part.pose
+    const key = `${part.id}:${part.assetId}:${positionMm.join()}:${quaternion.join()}`
+    obstacles.push({ key, geometry, toWorld, toLocal: toWorld.clone().invert(), box })
   }
-  return (p: Vec3, radius: number): Vec3 | null => {
+  const near = (box: Box3) =>
+    obstacles.flatMap((o) => (o.box.intersectsBox(box) ? [o.key] : [])).join(";")
+  const clear = (p: Vec3, radius: number): Vec3 | null => {
     let moved = false
     const at = new Vector3(...p)
     for (const o of obstacles) {
@@ -74,4 +91,5 @@ export function partObstacles(doc: Pick<SceneDocument, "parts" | "assets">): Cle
     }
     return moved ? [at.x, at.y, at.z] : null
   }
+  return { clear, near }
 }

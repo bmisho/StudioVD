@@ -1,7 +1,10 @@
+import { STEPS_COUNT, STEPS_NET } from "../../firmware/steps"
+import { MOVES } from "../stepperLinks"
 import { sigmoid, sigmoidSlope, transformer } from "../stampKit"
 import {
   asBool,
   asNumber,
+  flag,
   num,
   type Behaviour,
   type Instance,
@@ -40,18 +43,27 @@ const hBridge: Behaviour = {
 
 /** A stepper driver needs about 8 V on VMOT (A4988 class) to regulate its coil current. */
 const VMOT_MIN = 8
-const enabled = (r: Reader) => {
+const enabled = (c: Instance, r: Reader) => {
   const v = r.input("enable")
-  return v === undefined || asBool(v)
+  return v === undefined || asBool(v) !== flag(c, "enableLow")
+}
+
+/** Full steps the driver moved on by since the last solve: DIR high is forward. */
+function moves(c: Instance, r: Reader): number {
+  if (!enabled(c, r) || r.e("vm") - r.e("gnd") < VMOT_MIN) return 0
+  const net = r.input(STEPS_NET)
+  const steps = net ?? asNumber(r.input(STEPS_COUNT)) * (asBool(r.input("dir")) ? 1 : -1)
+  return asNumber(steps) / Math.max(1, num(c, "microsteps"))
 }
 
 /**
- * Stepper driver, held at one step: both coil currents at the current limit (chopper
+ * Stepper driver: it moves on by the steps a board's program sent it; both coil currents at the current limit (chopper
  * regulated), the power they take drawn from VMOT (90 % efficient, estimated).
  */
 const stepperDriver: Behaviour = {
+  evaluate: (c, r) => ({ [MOVES]: moves(c, r) }),
   stamp: (s, c, r) => {
-    if (!enabled(r)) return
+    if (!enabled(c, r)) return
     const vm = s.e("vm") - s.e("gnd")
     const on = sigmoid(vm, VMOT_MIN, 0.3)
     const dOn = sigmoidSlope(vm, VMOT_MIN, 0.3)

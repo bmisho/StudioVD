@@ -144,6 +144,7 @@ export function AppMenuBar() {
               <CommandMenuItem id="help.example.lightPath" />
               <CommandMenuItem id="help.example.servoArm" />
               <CommandMenuItem id="help.example.arduinoKnob" />
+              <CommandMenuItem id="help.example.turntable" />
               <CommandMenuItem id="help.example.guitarPedal" />
               <CommandMenuItem id="help.example.floodAndDrain" />
             </MenubarSubContent>

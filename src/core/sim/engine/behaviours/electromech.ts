@@ -1,6 +1,7 @@
 import { conductance, sigmoid, sigmoidSlope, twoTerminal } from "../stampKit"
 import { asNumber, num, type Behaviour, type Instance, type Reader, type Var } from "../types"
 import { hold, holdCheck, holdSettle } from "./hold"
+import { stepper } from "./stepper"
 
 // Motors and actuators (PLAN 11.3, 12.7). Shafts are rotational ports against their frame.
 
@@ -107,31 +108,6 @@ const servo: Behaviour = {
     if (c.live) c.state.angle = Number(c.state.angle ?? 0) + (r.e("shaft") - r.e("frame")) * dt
   },
   check: (c) => (c.stalled ? [] : holdCheck(c)),
-}
-
-/** Stepper: coils are resistors; the shaft holds up to the holding torque the current gives. */
-const stepper: Behaviour = {
-  branches: () => 1,
-  stamp: (s, c) => {
-    const r = Math.max(num(c, "phaseResistance"), 1e-3)
-    conductance(s, "aPos", "aNeg", 1 / r)
-    conductance(s, "bPos", "bNeg", 1 / r)
-    const available = Number(c.state.available ?? 0)
-    hold(s, c, available, available > 0)
-  },
-  settle: (c, r) => {
-    const rp = Math.max(num(c, "phaseResistance"), 1e-3)
-    const amps =
-      Math.max(Math.abs(r.e("aPos") - r.e("aNeg")), Math.abs(r.e("bPos") - r.e("bNeg"))) / rp
-    const share = Math.min(1, amps / Math.max(num(c, "ratedCurrent"), 1e-9))
-    // Torque grows with current; a tenth of the rated current is too little to hold.
-    const available = share >= 0.1 ? num(c, "holdingTorque") * share : 0
-    const was = Number(c.state.available ?? 0)
-    c.state.available = available
-    const changed = Math.abs(available - was) > 1e-9 * Math.max(1, available)
-    return holdSettle(c, r, available, available > 0) || changed
-  },
-  check: (c) => holdCheck(c),
 }
 
 /** Solenoid: the coil pulls its plunger with F = F_rated·(V/V_rated)². */

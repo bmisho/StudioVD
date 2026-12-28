@@ -1954,3 +1954,22 @@ into the serial port, steppers stepping from STEP pulses, ESP32 and Pico (no emu
 exists for them). scene.json v4, still unreleased, gains the optional `firmware`.
 
 - [ ] ⛔ 25.7 **User approval**
+
+---
+
+## Phase 26: Steppers step (0.3)
+
+What Phases 24 and 25 left open: a stepper went nowhere, whatever its program did.
+
+- [x] 26.1 Step pulses counted in the emulated board, each with the direction pin as it was.
+- [x] 26.2 The driver's microsteps and enable (low to run, for an A4988), the motor's place from its
+      driver's moves, either way round by how its coils are wired; lost steps when the load needs more
+      than its torque.
+- [x] 26.3 Example "A stepper turns a turntable".
+- [x] 26.4 Tests: steps counted over reversals, coils turned round, no supply, overload, the table in
+      3D, E2E; lint, types, unit, E2E, build.
+As built: only a compiled program's pulses step a motor; a board's formula cannot. Not built: torque
+falling with speed (it needs the coils' inductance and the supply, and would be a guess without a
+datasheet curve), rotor inertia, resonance. No scene.json change.
+
+- [ ] ⛔ 26.5 **User approval**

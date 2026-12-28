@@ -124,7 +124,7 @@ export function results(
   )
   for (const block of netlist.blocks)
     for (const [key, driver] of Object.entries(block.drivers)) {
-      const v = values.get(driver)
+      const v = key.includes("#") ? undefined : values.get(driver)
       if (v !== undefined) signals[portId(block.inst.node, key)] = v
     }
   const state = Object.fromEntries(netlist.blocks.map((b) => [b.inst.node, b.inst.state]))

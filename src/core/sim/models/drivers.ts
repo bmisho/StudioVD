@@ -1,4 +1,4 @@
-import { num, pin, signal, type ModelDef } from "./define"
+import { flag, num, pin, signal, type ModelDef } from "./define"
 
 /** Motor drivers and switching transistors (PLAN 11.3). */
 export const DRIVERS: ModelDef[] = [
@@ -44,6 +44,8 @@ export const DRIVERS: ModelDef[] = [
     params: [
       num("currentLimit", "Current limit", "A", 1, { min: 0 }, true),
       num("microsteps", "Microsteps", "1", 16, { min: 1, max: 256 }),
+      // An A4988 or DRV8825 runs while its EN pin is low, and sketches for it do that.
+      flag("enableLow", "Runs while EN is low", false),
       num("minVoltage", "Minimum supply, 0 = not set", "V", 8, { min: 0, max: 100 }, true),
     ],
   },

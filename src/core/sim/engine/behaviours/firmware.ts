@@ -4,6 +4,7 @@ import { pushPull } from "../../chip/pinLaws"
 import { AvrBoard, PIN_COUNT, type PinMode } from "../../firmware/avrBoard"
 import { analogChannel, pinNumber } from "../../firmware/boardPins"
 import { textToFlash } from "../../firmware/flash"
+import { stepSignals, stepsText } from "../../firmware/steps"
 import { conductance, twoTerminal } from "../stampKit"
 import { asNumber, type Behaviour, type Instance, type Reader } from "../types"
 
@@ -75,6 +76,7 @@ export function firmwareBehaviour(def: BlockDef, firmware: Firmware): Behaviour 
   })
   const terminals = pins.filter((p) => p.circuit)
   const outputs = pins.filter((p) => p.port.direction === "out")
+  const outputKeys = outputs.map((p) => p.port.key)
   return {
     // A steady solve has no time to run in: the board is as it is out of its reset.
     begin: (c) => {
@@ -87,7 +89,7 @@ export function firmwareBehaviour(def: BlockDef, firmware: Firmware): Behaviour 
         const pulse = asNumber(c.state[`pulse:${digital}`])
         if (pulse > 0) out[pulseKey(port.key)] = pulse
       }
-      return out
+      return { ...out, ...stepSignals(c.state.rises, outputKeys) }
     },
     stamp: (s, c) => {
       const fromPin = c.wired?.has("v5") === true
@@ -136,6 +138,8 @@ export function firmwareBehaviour(def: BlockDef, firmware: Firmware): Behaviour 
         if (duty > 0) c.state[`duty:${n}`] = duty
         if (pulse > 0) c.state[`pulse:${n}`] = pulse
       }
+      const rises = stepsText(board.takeRises())
+      if (rises !== null) c.state.rises = rises
       if (board.serial !== "") c.state.serial = board.serial
     },
     check: (c, r) => {

@@ -47,7 +47,14 @@ export const PIN_COUNT = 20
 /** What the program made of a pin: an input, one with its pull-up on, or an output. */
 export type PinMode = "in" | "pull" | "out"
 
+/** How often a pin rose, and how often each other pin was high as it did (a DIR beside a STEP). */
+export interface Rises {
+  count: number
+  withHigh: Record<number, number>
+}
+
 interface Pin {
+  n: number
   port: AVRIOPort
   config: (typeof PORTS)[number]["config"]
   bit: number
@@ -64,17 +71,20 @@ export class AvrBoard {
   private readonly adc: AVRADC
   private readonly pins: Pin[]
   private time = 0
+  /** The output pins that are high, a bit each by the board's number. */
+  private high = 0
+  private rises: Record<number, Rises> = {}
 
   constructor(flash: Uint8Array) {
     const memory = new Uint8Array(AVR_FLASH_BYTES).fill(0xff)
     memory.set(flash.subarray(0, AVR_FLASH_BYTES))
     const cpu = new CPU(new Uint16Array(memory.buffer), SRAM_BYTES)
     this.cpu = cpu
-    this.pins = PORTS.flatMap(({ config, count }) => {
+    this.pins = PORTS.flatMap(({ config, first, count }) => {
       const port = new AVRIOPort(cpu, config)
       const pins = Array.from({ length: count }, (_, bit): Pin => {
         const meter = new PinMeter(CLOCK_HZ)
-        return { port, config, bit, meter, outside: null, mode: "in" }
+        return { n: first + bit, port, config, bit, meter, outside: null, mode: "in" }
       })
       port.addListener((value) => {
         for (const pin of pins) this.changed(pin, value)
@@ -98,12 +108,28 @@ export class AvrBoard {
     const high = (value & mask) !== 0
     const output = ((this.cpu.data[pin.config.DDR] ?? 0) & mask) !== 0
     const mode = output ? "out" : high ? "pull" : "in"
-    pin.meter.set(output && high, this.cpu.cycles)
+    if (output && high) this.high |= 1 << pin.n
+    else this.high &= ~(1 << pin.n)
+    if (pin.meter.set(output && high, this.cpu.cycles)) this.rose(pin.n)
     if (mode === pin.mode) return
     pin.mode = mode
     // A pull-up switched on reads high at once; what is around it says otherwise a step later.
     if (mode === "pull") pin.port.setPin(pin.bit, true)
     else if (mode === "in" && pin.outside === null) pin.port.setPin(pin.bit, false)
+  }
+
+  private rose(n: number): void {
+    const r = (this.rises[n] ??= { count: 0, withHigh: {} })
+    r.count++
+    for (let q = 0; q < PIN_COUNT; q++)
+      if (q !== n && (this.high >> q) & 1) r.withHigh[q] = (r.withHigh[q] ?? 0) + 1
+  }
+
+  /** The pins that rose since this was last asked, by the board's number. */
+  takeRises(): Record<number, Rises> {
+    const taken = this.rises
+    this.rises = {}
+    return taken
   }
 
   /** What is on pin `n` from outside; null for nothing. */

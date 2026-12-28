@@ -1,5 +1,6 @@
 import type { Medium } from "@/core/schema"
 import { density } from "./fluid"
+import { findingsOf } from "./limits"
 import { portId, type Block, type Netlist } from "./netlist"
 import type { Solution } from "./newton"
 import type { Diagnostic, Reader, SignalValue } from "./types"
@@ -24,6 +25,8 @@ export interface SimResult {
   supplied: number
   dissipated: number
   diagnostics: Diagnostic[]
+  /** What comes close to a limit without passing it, when the solve asked for a margin. */
+  near?: Diagnostic[]
   /** Memories to carry into the next solve. */
   state: Record<string, Record<string, SignalValue>>
 }
@@ -94,7 +97,7 @@ export function results(
     power[block.inst.node] = p
     if (p < 0) supplied -= p
     else dissipated += p
-    for (const d of block.behaviour.check?.(block.inst, r) ?? [])
+    for (const d of findingsOf(block, block.inst, r))
       diagnostics.push({ ...d, nodes: [block.inst.node] })
   }
   const signals: Record<string, SignalValue> = Object.fromEntries(values)

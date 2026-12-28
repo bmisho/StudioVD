@@ -1,6 +1,6 @@
 import { conductance } from "../stampKit"
 import { asBool, flag, num, type Behaviour, type Instance, type Reader } from "../types"
-import { rated } from "./electrical"
+import { rated } from "./ratings"
 
 // Switching elements (PLAN 11.3): contacts and protection, each with its memory.
 
@@ -50,8 +50,8 @@ const fuse: Behaviour = {
     c.state.blownAt = Math.abs(r.flow("a"))
     return true
   },
-  check: (c) =>
-    c.state.blown === true
+  check: (c, r) =>
+    c.state.blown === true || (c.tightened && Math.abs(r.flow("a")) > num(c, "rating"))
       ? [
           {
             code: "blown",

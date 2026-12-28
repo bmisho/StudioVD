@@ -274,6 +274,12 @@ Further rules:
   drives (`set:<pin>`). `prev` reads memory frozen for the solve, committed by `advance` (Time
   run) or `settle` (steady) in `programCore.ts`. The dialog's templates and state table compile
   to `behaviour`, which is what runs; edits are pure steps on a draft (`chip/draft.ts`).
+- Electrical checks (Phase 19): `core/sim/analysis` repeats the same solve: the worst case
+  (`stalled`), the power budget, sweeps (each point solved afresh through injected parameters,
+  never the document), all in `simulation.worker.ts` via `simulation/analysisService.ts`. Limits
+  live in `engine/limits.ts` (supply pins with a minimum; "near" is the same check with tightened
+  limits): a model with a new rating is listed there. A limit of 0 is not set, never a guess. A
+  parameter added to a model reaches old projects through `paramDefsOf`, not a migration.
 - Bindings (Phase 13): 3D → solver goes through `core/bindings/sample.ts` at the poses drawn
   now (part objects in test mode); the solver's results come back as `simVisualStore` entries
   that each part's overlays read (glow, tint, arrows, labels, ghosts: overlays like the

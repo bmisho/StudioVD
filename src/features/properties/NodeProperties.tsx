@@ -1,7 +1,7 @@
 import { useId } from "react"
 import { Button } from "@/components/ui/button"
 import type { NodeId } from "@/core/schema"
-import { findModel } from "@/core/sim/models/registry"
+import { findModel, paramDefsOf } from "@/core/sim/models/registry"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { useChipMakerStore } from "@/store/session/chipMakerStore"
 import { useSessionStore } from "@/store/session/sessionStore"
@@ -26,6 +26,7 @@ export function NodeProperties({ id }: { id: NodeId }) {
   const editChip = useChipMakerStore((s) => s.open)
   if (label === undefined || !def) return null
   const model = def.simModel !== undefined ? findModel(def.simModel) : undefined
+  const params = paramDefsOf(def)
   const editable = def.simModel === undefined || def.behaviour !== undefined
   return (
     <div className="flex flex-col gap-3">
@@ -51,10 +52,10 @@ export function NodeProperties({ id }: { id: NodeId }) {
           </Button>
         )}
       </div>
-      {def.params.length > 0 && (
+      {params.length > 0 && (
         <section aria-label="Parameters" className="flex flex-col gap-2">
           <h3 className="text-xs font-medium text-muted-foreground">Parameters</h3>
-          {def.params.map((p) => (
+          {params.map((p) => (
             <NodeParam key={p.key} node={id} param={p} />
           ))}
         </section>

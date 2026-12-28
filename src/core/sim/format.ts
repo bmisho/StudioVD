@@ -41,3 +41,11 @@ export function clockText(seconds: number): string {
   const two = (n: number) => String(n).padStart(2, "0")
   return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`
 }
+
+/** Hours of battery life: "4.8 h", "12 min", "3.2 days" past two days. */
+export function hoursText(hours: number): string {
+  if (hours < 1) return `${Number((hours * 60).toPrecision(2))} min`
+  return hours < 48
+    ? `${Number(hours.toPrecision(2))} h`
+    : `${Number((hours / 24).toPrecision(2))} days`
+}

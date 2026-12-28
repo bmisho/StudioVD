@@ -87,4 +87,25 @@ describe("BOM exports (PLAN 18.5)", () => {
     expect(md).not.toContain("Cable cut list")
     expect(mdCell("a\nb")).toBe("a b")
   })
+
+  it("the report has a power budget when the schematic solves (PLAN 19.5)", () => {
+    const d = doc()
+    const mass = massSummary(d, [], () => null)
+    const point = (power: number) => ({ power, volts: 9, amps: power / 9 })
+    const power = {
+      solved: true,
+      sources: [
+        { node: "b", label: "Pack", now: point(9), worst: point(18), life: { now: 2, worst: 0.5 } },
+      ],
+      loads: [{ node: "m", label: "Motor", now: 9, worst: 18 }],
+      total: { now: 9, worst: 18 },
+      onlyWorst: [{ code: "brownout", severity: "warning" as const, message: "Low.", nodes: [] }],
+    }
+    const base = { project: "Rig", date: "2026-12-26", ...billOfMaterials(d), mass, cables: [] }
+    const md = bomMarkdown({ ...base, power })
+    expect(md).toContain("| Pack | 9 W | 18 W | 9 V | 9 V | 2 h | 30 min |")
+    expect(md).toContain("| Total | 9 W | 18 W |")
+    expect(md).toContain("- Low.")
+    expect(bomMarkdown({ ...base, power: { ...power, solved: false } })).not.toContain("Power")
+  })
 })

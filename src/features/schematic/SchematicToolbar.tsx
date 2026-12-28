@@ -1,6 +1,8 @@
 import { Box, Cpu } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { PowerBudgetButton } from "@/features/simulation/PowerBudgetButton"
 import { ResultsButton } from "@/features/simulation/ResultsButton"
+import { SweepButton } from "@/features/simulation/SweepButton"
 import { TimeRunButton } from "@/features/simulation/TimeRunButton"
 import { AddBlockMenu } from "./AddBlockMenu"
 
@@ -38,7 +40,9 @@ export function SchematicToolbar({
         Black box
       </Button>
       <ResultsButton />
+      <PowerBudgetButton />
       <TimeRunButton />
+      <SweepButton />
     </div>
   )
 }

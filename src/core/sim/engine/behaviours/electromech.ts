@@ -7,6 +7,9 @@ import { hold, holdCheck, holdSettle } from "./hold"
 const P = (port: string): Var => ({ port })
 const B = (branch: number): Var => ({ branch })
 
+/** Holds a stalled shaft (worst case) with a stiff damper: ideal locks on one axis would clash. */
+const LOCK = 1e6
+
 /**
  * DC motor: V = R·I + ke·ω, τ = kt·I. Its branch is the winding current (+ → −); the torque
  * goes into the shaft and back out of the frame.
@@ -20,6 +23,7 @@ const dcMotor: Behaviour = {
     s.flow("neg", -i, [[B(0), -1]])
     s.flow("shaft", -kt * i, [[B(0), -kt]])
     s.flow("frame", kt * i, [[B(0), kt]])
+    if (c.stalled) conductance(s, "shaft", "frame", LOCK)
     const w = s.e("shaft") - s.e("frame")
     s.equation(0, s.e("pos") - s.e("neg") - r * i - ke * w, [
       [P("pos"), 1],
@@ -52,16 +56,17 @@ const servo: Behaviour = {
   branches: () => 1,
   stamp: (s, c) => {
     const v = s.e("pos") - s.e("neg")
-    hold(s, c, num(c, "stallTorque"), v > 3)
+    hold(s, c, num(c, "stallTorque"), v > 3 && !c.stalled)
+    if (c.stalled) conductance(s, "shaft", "frame", LOCK)
     // Current: idle plus a share of stall current in proportion to the torque held.
     const tau = s.x(0)
     const soft = Math.sqrt(tau * tau + 1e-12)
     const k = num(c, "stallCurrent") / Math.max(num(c, "stallTorque"), 1e-9)
-    const i0 = num(c, "idleCurrent") + k * soft
+    const i0 = num(c, "idleCurrent") + (c.stalled ? num(c, "stallCurrent") : k * soft)
     const [on, dOn] = [powered(v), sigmoidSlope(v, 1, 0.2)]
     const i = i0 * on
     const dv = i0 * dOn
-    const dt = k * (tau / soft) * on
+    const dt = c.stalled ? 0 : k * (tau / soft) * on
     s.flow("pos", i, [
       [P("pos"), dv],
       [P("neg"), -dv],
@@ -73,8 +78,9 @@ const servo: Behaviour = {
       [B(0), -dt],
     ])
   },
-  settle: (c, r) => holdSettle(c, r, num(c, "stallTorque"), r.e("pos") - r.e("neg") > 3),
-  check: (c) => holdCheck(c),
+  settle: (c, r) =>
+    !c.stalled && holdSettle(c, r, num(c, "stallTorque"), r.e("pos") - r.e("neg") > 3),
+  check: (c) => (c.stalled ? [] : holdCheck(c)),
 }
 
 /** Stepper: coils are resistors; the shaft holds up to the holding torque the current gives. */

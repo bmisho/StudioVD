@@ -1,6 +1,6 @@
 import type { BlockDef, Domain, Medium, ParamValue, SceneDocument } from "@/core/schema"
 import { CONSERVED_DOMAINS } from "@/core/schema/schematic"
-import { findModel } from "../models/registry"
+import { paramDefsOf } from "../models/registry"
 import { effectiveParam } from "../params"
 import { behaviourOf } from "./behaviours"
 import { groundingDiagnostics } from "./grounding"
@@ -64,16 +64,14 @@ function find(parent: number[], i: number): number {
 function boundParams(def: BlockDef, bound: Readonly<Record<string, ParamValue>> | undefined) {
   const out: Record<string, ParamValue> = {}
   for (const [key, v] of Object.entries(bound ?? {}))
-    if (def.params.some((p) => p.key === key)) out[key] = v
+    if (paramDefsOf(def).some((p) => p.key === key)) out[key] = v
   return out
 }
 
 /** Parameter values: the block's own, else its definition's default, else the model's. */
 function paramsOf(def: BlockDef, values: Readonly<Record<string, ParamValue>>) {
   const out: Record<string, ParamValue> = {}
-  const model = def.simModel !== undefined ? findModel(def.simModel) : undefined
-  for (const p of model?.params ?? []) out[p.key] = p.default
-  for (const p of def.params) out[p.key] = effectiveParam(p, values)
+  for (const p of paramDefsOf(def)) out[p.key] = effectiveParam(p, values)
   return out
 }
 

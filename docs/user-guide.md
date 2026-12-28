@@ -142,6 +142,20 @@ The **simulation** solves the steady state as you edit: readouts on blocks, curr
 wires, an operating point per block, and findings (no ground, overloads, stalls) under
 Results in the status bar. Gravity (Simulation settings) loads parts and joints.
 
+**Will it work?** Three tools above the schematic answer that before you order parts:
+
+- **Power budget**: what each battery and supply gives and each block uses, as set now and at
+  worst (every powered motor and servo held still), with what goes wrong only then. Set a
+  battery's capacity to see how long it lasts; the figure assumes the same current throughout.
+- **Time run**: steps the circuit through time. A battery with a capacity discharges, and with
+  a chemistry (Li-ion or lead-acid) its voltage falls as it does.
+- **Sweep**: tries values of one or two parameters and marks each pass, marginal or fail, with
+  the reason. It never changes the project; Export CSV saves the table.
+
+A **Switching converter** block steps voltage down or up at an efficiency you set. Boards,
+servos and drivers warn when their supply is under their minimum; where StudioVD has no
+published figure the minimum is 0 (not set), so type it from your part's datasheet.
+
 ## Bindings
 
 **Bind…** in a mate's, part's or block's Properties links the 3D model and the schematic:

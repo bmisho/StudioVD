@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import type { Trace } from "@/core/sim/engine/traces"
+import { plotRanges, type Trace } from "@/core/sim/engine/traces"
 import { signalText } from "@/core/sim/format"
 
 /** Series colours in fixed order (validated together: CVD and normal-vision separation). */
@@ -12,8 +12,8 @@ const COLOURS = [
 const [W, H] = [1000, 100]
 
 /**
- * The run's changing values on one shared axis (Phase 17): one line each (at most four, the
- * rest folded into a count), the cursor at the sample shown, a legend reading each value
+ * The run's changing values over time (Phase 17), one scale per unit: one line each (at most
+ * four, the rest folded into a count), the cursor at the sample shown, a legend reading each value
  * there. Moving the pointer over the plot moves the cursor.
  */
 export function TracePlot({
@@ -30,14 +30,13 @@ export function TracePlot({
   onPoint: (index: number) => void
 }) {
   const shown = traces.slice(0, COLOURS.length)
-  const [lo, hi] = useMemo(() => {
-    const all = shown.flatMap((t) => t.values)
-    const [a, b] = [Math.min(0, ...all), Math.max(...all)]
-    return [a, b > a ? b : a + 1]
-  }, [shown])
+  const ranges = useMemo(() => plotRanges(shown, units), [shown, units])
   const n = Math.max(2, shown[0]?.values.length ?? 2)
   const x = (i: number) => (i / (n - 1)) * W
-  const y = (v: number) => H - ((v - lo) / (hi - lo)) * H
+  const y = (v: number, k: number) => {
+    const [lo, hi] = ranges[k] ?? [0, 1]
+    return H - ((v - lo) / (hi - lo)) * H
+  }
   const at = Math.round(index)
   return (
     <div className="flex min-w-64 flex-1 items-stretch gap-3">
@@ -64,7 +63,7 @@ export function TracePlot({
             stroke={COLOURS[k]}
             strokeWidth={2}
             vectorEffect="non-scaling-stroke"
-            points={t.values.map((v, i) => `${x(i)},${y(v)}`).join(" ")}
+            points={t.values.map((v, i) => `${x(i)},${y(v, k)}`).join(" ")}
           />
         ))}
         <line

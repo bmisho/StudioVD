@@ -1656,12 +1656,14 @@ same `state` memories relays and stalls already use.
       rim is the part's top, the floor the tank's height below it, the tank's area at an
       even margin inside the part's footprint, drawn 5 mm clear of the walls.
 - [x] 17.7 Example: Help › Examples › Flood and drain (two Euroboxes, pump, tube, standpipe,
-      bleed holes, expanded clay media), with a 15-minute time run. Stacked 600 × 400 boxes
+      bleed holes, expanded clay media), with a one-hour time run. Stacked 600 × 400 boxes
       (220 below, 170 above), an example 12 V pump (1000 L/h, 1.5 m: a curve to replace with
       the user's own), 150 mm of pebbles at 0.45 voids, 2 × 3 mm holes, a 28 mm standpipe at
       120 mm: about 650 L/h in, flooded in 66 s, held at 130 mm, 29 min to drain. The fill
-      tube ends above the water (an outlet under water would siphon the tray back). The pump
-      runs the whole run: switching it off on a timer waits for the chip maker (17.8).
+      tube ends above the water (an outlet under water would siphon the tray back). A
+      pump timer made as a chip (17.8) switches it through a transistor, 15 min on and 45 off,
+      so the example's one-hour run floods, holds and drains; the plot has one scale per unit,
+      or the timer's on/off would flatten the levels.
 - [x] 17.8 Chip maker: Add block › New chip…: name, pins (power in, ground, digital in/out,
       analog in/out, current sink), parameters, and a behaviour from templates (logic, timer:
       on-delay/off-delay/astable, counter, comparator with hysteresis, state machine as a

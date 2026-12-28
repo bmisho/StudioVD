@@ -118,6 +118,20 @@ to the angle its pulse asks for and is pulled away when the load is more than it
 Stepper motors hold their place but do not step yet; joints have no friction of their own, and a
 motor's rotor weighs nothing. Help › Examples › **Servos move an arm** shows it.
 
+**Your own Arduino program** runs on an Arduino Uno or Nano block, compiled, as the real board would
+run it. In the Arduino IDE choose Sketch › Export Compiled Binary; in StudioVD select the board and
+choose **Load .hex…** in Properties. Switch on the **Pins in the circuit** that buttons, knobs,
+resistors or LEDs are wired to: those then behave as the program sets them, inputs with or without
+their pull-up and outputs that give up to 40 mA. The other pins give a signal, a pulse for a servo or
+a duty for a motor driver. The program runs in a **Time run** and with the **Power On**, never in the
+steady results, and **Serial monitor** shows what it sends. Set the Time run to a step of 0.01 s and a
+length of seconds rather than minutes: a minute of the board takes about half a minute to work out. A board with nothing on 5V or VIN runs as
+if from its USB plug; one whose supply falls below 2.7 V resets. Tones, interrupts, timers and EEPROM
+work; an I²C or SPI module does not answer, and nothing can be typed into the
+serial port. The program sees the circuit once per step (8 ms with the power on), so anything quicker,
+such as an ultrasonic sensor's echo or an encoder turning fast, is missed. ESP32 and Pico boards keep
+their formulas. Help › Examples › **An Arduino program turns a servo** shows it.
+
 **Check motion** (Properties of a revolute or prismatic mate) takes that joint, and what gears,
 belts, racks and screws move with it, through a range in steps. It compares the parts' real
 meshes and lists what hits what, from where and how deep, how far the joint moves freely, and

@@ -1,7 +1,7 @@
 import type { MateId, NodeId, SceneDocument } from "@/core/schema"
 import type { SimResult } from "./engine/results"
 import { simulate } from "./engine/simulate"
-import type { Injected, JointMotion } from "./engine/types"
+import type { Injected, JointMotion, Machines } from "./engine/types"
 
 // Power on (Phase 24): the circuit stepped along with the 3D parts, one solve for each physics
 // step. A "Hinge in 3D" or "Slide in 3D" block stands for the mate whose position is bound to it.
@@ -65,10 +65,12 @@ export function liveCircuit(docOf: () => Parameters<typeof simulate>[0]): LiveCi
   let state: SimResult["state"] | undefined
   let result: SimResult | null = null
   let steps = 0
+  const machines: Machines = new Map()
   return {
     step: (joints, dt, injected) => {
       const clock = { time: steps++ * dt, dt }
-      result = simulate(docOf(), { state, injected: { ...injected, joints: { ...joints } }, clock })
+      const now = { ...injected, joints: { ...joints } }
+      result = simulate(docOf(), { state, injected: now, clock, machines })
       // A step that did not solve puts nothing on the joints, rather than a wild number.
       if (!result.converged) return {}
       state = result.state

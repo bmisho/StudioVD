@@ -5,6 +5,7 @@ import { chipBehaviour } from "./chip"
 import { DRIVER_BEHAVIOURS } from "./drivers"
 import { ELECTRICAL_BEHAVIOURS } from "./electrical"
 import { ELECTROMECH_BEHAVIOURS } from "./electromech"
+import { firmwareBehaviour } from "./firmware"
 import { FLUID_BEHAVIOURS } from "./fluid"
 import { HYDRO_BEHAVIOURS } from "./hydro"
 import { MECHANICAL_BEHAVIOURS } from "./mechanical"
@@ -33,6 +34,7 @@ export function behaviourOf(def: BlockDef): Behaviour | undefined {
     return def.chip ? chipBehaviour(def, def.chip) : programBehaviour(def)
   const model = findModel(def.simModel)
   if (!model) return undefined
+  if (def.firmware) return firmwareBehaviour(def, def.firmware)
   if (model.programmable) return programBehaviour(def)
   return Object.hasOwn(BEHAVIOURS, model.id) ? BEHAVIOURS[model.id] : undefined
 }

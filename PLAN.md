@@ -1926,4 +1926,31 @@ with the cube of the moving bodies in a driven mechanism: 0.4 ms at 4, 7.7 ms at
 (then the run is slower than real time). Not built: steppers
 turning step by step (they hold), rotor inertia, friction in joints. No scene.json change.
 
-- [ ] ⛔ 24.7 **User approval**
+- [x] 24.7 **User approval** (2026-12-28, merged as PR 14)
+
+---
+
+## Phase 25: Your real Arduino program (0.3)
+
+The program compiled by the Arduino IDE runs in the simulation, so what is tested is what gets
+flashed.
+
+- [x] 25.1 A `.hex` in the project: read strictly (checksums, size, start), kept in the board's
+      block as its program memory.
+- [x] 25.2 An ATmega328P (`avr8js`, MIT) stepping with the circuit in a Time run and with the power
+      on: ports, pull-ups, timers and PWM, ADC, interrupts, EEPROM, watchdog, serial output.
+- [x] 25.3 Pins as pins: any digital or analog pin can be wired into the circuit, with its output
+      resistance, pull-up and thresholds; the others stay signals (a servo gets its pulse width).
+- [x] 25.4 Properties of the board: load, replace, remove, pins in the circuit, serial monitor. The
+      file dialog and the read are Rust's.
+- [x] 25.5 Example "An Arduino program turns a servo": knob, button, LED, servo, arm.
+- [x] 25.6 Tests: the chip against its program, the pins against known currents, E2E; lint, types,
+      unit, E2E, build.
+As built: the program sees the circuit once per step, so signals shorter than a step going in are
+missed. One second of an Uno takes 0.35 to 0.45 s of one core (measured on the build machine), so one
+board keeps up with real time and two may not. The Arduino core's Serial, EEPROM, Wire, SPI, tone and
+interrupts were tried with a compiled sketch (not kept: LGPL). Not built: I²C and SPI modules, typing
+into the serial port, steppers stepping from STEP pulses, ESP32 and Pico (no emulator of this kind
+exists for them). scene.json v4, still unreleased, gains the optional `firmware`.
+
+- [ ] ⛔ 25.7 **User approval**

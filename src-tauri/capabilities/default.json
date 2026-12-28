@@ -33,6 +33,7 @@
     "allow-pick-import-files",
     "allow-read-import-file",
     "allow-read-import-resource",
+    "allow-pick-firmware",
     "allow-import-texture",
     "allow-write-asset",
     "allow-pick-export-path",

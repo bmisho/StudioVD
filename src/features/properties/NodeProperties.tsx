@@ -8,6 +8,7 @@ import { useSessionStore } from "@/store/session/sessionStore"
 import { NameField } from "./NameField"
 import { BindingsSection } from "./BindingsSection"
 import { BlockJoint } from "./BlockJoint"
+import { FirmwareSection } from "./FirmwareSection"
 import { FloodDrainSizing } from "./FloodDrainSizing"
 import { NodeLink } from "./NodeLink"
 import { NodeParam } from "./NodeParam"
@@ -28,7 +29,7 @@ export function NodeProperties({ id }: { id: NodeId }) {
   if (label === undefined || !def) return null
   const model = def.simModel !== undefined ? findModel(def.simModel) : undefined
   const params = paramDefsOf(def)
-  const editable = def.simModel === undefined || def.behaviour !== undefined
+  const editable = (def.simModel === undefined || def.behaviour !== undefined) && !def.firmware
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
@@ -53,6 +54,7 @@ export function NodeProperties({ id }: { id: NodeId }) {
           </Button>
         )}
       </div>
+      <FirmwareSection node={id} def={def} />
       <BlockJoint node={id} />
       {params.length > 0 && (
         <section aria-label="Parameters" className="flex flex-col gap-2">

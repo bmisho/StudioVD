@@ -26,6 +26,7 @@ Never start the next phase without explicit user approval.** Tick checklist item
 | Schematic | `@xyflow/react` (React Flow 12) | Nodes/edges live in Zustand (controlled flow) |
 | UI kit | Tailwind CSS 4 (`@tailwindcss/vite`) + shadcn/ui | shadcn files in `src/components/ui/` are generated, edit sparingly |
 | State | Zustand 5 + `immer` + `zundo` (undo/redo) | See §4 |
+| Firmware | `avr8js` 0.21 (MIT): an ATmega328P | Only in `src/core/sim/firmware/avrBoard.ts` |
 | Validation | `zod` | All `scene.json` I/O is schema-validated |
 | Tests | Vitest (+ React Testing Library, jsdom), Playwright (E2E, mocked Tauri IPC), `cargo test` | See §8 |
 | Library downloads | Rust only: `reqwest` 0.13 (rustls + `rustls-platform-verifier`, system proxy) + `minisign-verify` | Never `tauri-plugin-http`/`-upload` (second reqwest, bundled roots that ignore corporate CAs) |
@@ -319,6 +320,13 @@ Further rules:
   the forces the joints would leave, never as a bare torque: light links fly apart otherwise.
   Change either only with `power.test.ts` passing. Powered scenes use impulse joints
   only. A joint block's mate is its `position` input's `mateCoordinate` binding.
+- Compiled programs (Phase 25): an Uno's or Nano's `.hex` is in its `BlockDef.firmware` and runs on
+  avr8js (`core/sim/firmware/avrBoard.ts`) instead of `behaviour`, only where there is a clock. The
+  chip lives in the run's `machines` map, never in `state`, which is copied and posted; `state` holds
+  what its pins show. A pin is a signal, or a terminal with the pin's circuit law (`setPinRole`).
+  Duties are measured over whole periods (`pinMeter.ts`), never over a step. Sample programs are our
+  own C on avr-libc, compiled by hand (`samples/`): never commit a `.hex` holding the Arduino core
+  (LGPL).
 - Bindings (Phase 13): 3D → solver goes through `core/bindings/sample.ts` at the poses drawn
   now (part objects in test mode); the solver's results come back as `simVisualStore` entries
   that each part's overlays read (glow, tint, arrows, labels, ghosts: overlays like the

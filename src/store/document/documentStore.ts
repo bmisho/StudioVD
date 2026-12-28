@@ -23,6 +23,7 @@ import { bindingActions, type BindingActions } from "./bindingActions"
 import { slotActions, type SlotActions } from "./slotActions"
 import { schematicActions, type SchematicActions } from "./schematicActions"
 import { chipActions, type ChipActions } from "./chipActions"
+import { firmwareActions, type FirmwareActions } from "./firmwareActions"
 import { blockDefActions, type BlockDefActions } from "./blockDefActions"
 import { mateActions, type MateActions } from "./mateActions"
 import { materialActions, type MaterialActions } from "./materialActions"
@@ -46,6 +47,7 @@ export interface DocumentState
     SlotActions,
     SchematicActions,
     BlockDefActions,
+    FirmwareActions,
     ChipActions {
   /** The persisted, undoable document (CLAUDE.md §4, kind 1). */
   doc: SceneDocument
@@ -117,6 +119,7 @@ export function createDocumentStore(initial?: SceneDocument) {
         ...slotActions(set, get),
         ...schematicActions(set, get),
         ...blockDefActions(set, get),
+        ...firmwareActions(set, get),
         ...chipActions(set, get),
 
         insertEntities: (batch) => {

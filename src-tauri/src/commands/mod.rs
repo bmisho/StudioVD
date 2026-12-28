@@ -5,6 +5,7 @@ pub mod assets;
 pub mod catalog;
 mod dialog;
 pub mod export;
+pub mod firmware;
 pub mod geometry;
 pub mod import;
 mod ipc;

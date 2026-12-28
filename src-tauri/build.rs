@@ -27,6 +27,7 @@ const COMMANDS: &[&str] = &[
     "pick_import_files",
     "read_import_file",
     "read_import_resource",
+    "pick_firmware",
     "import_texture",
     "write_asset",
     "pick_export_path",

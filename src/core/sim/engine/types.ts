@@ -1,4 +1,5 @@
 import type { Medium, NodeId, ParamValue } from "@/core/schema"
+import type { AvrBoard } from "../firmware/avrBoard"
 
 // The simulation component interface (PLAN 12.1). Conserved ports carry an effort (V, rad/s,
 // m/s, Pa) shared by their net and a flow (A, N·m, N, kg/s) summing to zero at it; signal
@@ -71,6 +72,10 @@ export interface Instance {
   live?: boolean
   /** The joint in 3D this block stands for, as it moves now (Phase 24). */
   joint?: JointMotion | undefined
+  /** Its circuit ports that something is wired to. */
+  wired?: ReadonlySet<string>
+  /** The chips running in this run (Phase 25); absent in a steady solve. */
+  machines?: Machines | undefined
   /** Its limits are tightened by a margin, to find what is close to one (PLAN 19.6). */
   tightened?: boolean
 }
@@ -84,6 +89,12 @@ export interface JointMotion {
   free: number
   give: Readonly<Record<string, number>>
 }
+
+/**
+ * Boards running their compiled program (Phase 25), by block. A run owns them, unlike `state`:
+ * a chip cannot be copied to another thread or into a result.
+ */
+export type Machines = Map<string, { program: string; board: AvrBoard }>
 
 /** A time run's step (Phase 17): the time solved at and the step to the next, s. */
 export interface Clock {

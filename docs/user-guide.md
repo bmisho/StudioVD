@@ -115,8 +115,11 @@ cables that become too short, bend too tightly or get pinched on the way. Click 
 the slider to see that position: moving parts are drawn see-through, colliding ones red with a
 dot where they meet. **Use the free range as limits** sets the mate's limits. Overlaps under
 0.1 mm are ignored. Joined parts that are modelled in each other (a shaft in a solid housing) are
-not checked against each other, and it says so. A joint in a closed loop, such as a four-bar
-linkage, cannot be checked this way; use test mode. It looks at positions, so something thinner
+not checked against each other, and it says so. A joint in a closed loop, such as a crank in
+a four-bar linkage or a slider-crank, takes the other joints of the loop with it; where the
+linkage goes no further, the range ends there and the result says so. A loop that can move in more
+than one way (five bars and five hinges) is refused, because one joint does not decide where it
+goes. The check looks at positions, so something thinner
 than a step can be missed: use a smaller step.
 
 ## The library

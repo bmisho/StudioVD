@@ -14,7 +14,7 @@ export function MotionResults({ run, mate }: { run: MotionRun; mate: SweepableMa
   const index = useMotionStore((s) => s.index)
   const show = useMotionStore((s) => s.show)
   const { result, sweep } = run
-  const { free, samples, before } = result
+  const { free, ends, samples, before } = result
   const at = (q: number) => coordinate(mate.type, q)
   // Names as they were checked: renaming a part makes the check stale anyway.
   const part = (id: PartId) => run.doc.parts[id]?.name ?? "?"
@@ -45,6 +45,12 @@ export function MotionResults({ run, mate }: { run: MotionRun; mate: SweepableMa
           ? `Moves freely from ${at(free.min)} to ${at(free.max)}, then collides.`
           : `Nothing collides from ${at(free.min)} to ${at(free.max)}.`}
       </p>
+      {(ends.min !== null || ends.max !== null) && (
+        <p className="text-muted-foreground">
+          The linkage goes no further than{" "}
+          {[ends.min, ends.max].flatMap((q) => (q === null ? [] : [at(q)])).join(" and ")}.
+        </p>
+      )}
       {rows.length > 0 && (
         <ul aria-label="Found on the way" className="flex flex-col">
           {rows.map((r) => (
@@ -74,7 +80,9 @@ export function MotionResults({ run, mate }: { run: MotionRun; mate: SweepableMa
         <span className="w-16 shrink-0 text-right tabular-nums">{at(q)}</span>
       </div>
       {over && (
-        <p className="text-warning">At {at(over.q)} a coupled joint is past its own limits.</p>
+        <p className="text-warning">
+          At {at(over.q)} a joint that moves with it is past its own limits.
+        </p>
       )}
       {before.clashes.length > 0 && (
         <p className="text-muted-foreground">

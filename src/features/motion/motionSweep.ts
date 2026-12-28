@@ -12,6 +12,9 @@ import type { Solid } from "./solid"
 /** Halvings between the last free position and the first that collides: 1/64 of a step. */
 const REFINE = 6
 
+/** A linkage stopping by less than this short of the range is rounding, rad or mm. */
+const END = 1e-6
+
 const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`)
 const sameMotion = (a: Rigid | undefined, b: Rigid | undefined) =>
   a === b ||
@@ -99,7 +102,9 @@ export function* motionCheck(input: MotionInput): Generator<number, MotionResult
   }
   const depths = new Map(before.clashes.map((c) => [pairKey(c.a, c.b), c.depthMm]))
   const had = new Set(before.cables.map((c) => `${c.cable}|${c.issue.kind}`))
-  const positions = sweepPositions(input.from, input.to, input.step, sweep.zero)
+  const [from, to] = [Math.min(input.from, input.to), Math.max(input.from, input.to)]
+  const [least, most] = [sweep.reach(from), sweep.reach(to)]
+  const positions = sweepPositions(least, most, input.step, sweep.zero)
   const samples: MotionSample[] = []
   for (const [i, q] of positions.entries()) {
     done = i / positions.length
@@ -141,6 +146,7 @@ export function* motionCheck(input: MotionInput): Generator<number, MotionResult
     samples,
     before,
     fits: inFits,
+    ends: { min: least > from + END ? least : null, max: most < to - END ? most : null },
     free: { min: low.q, max: high.q, hitsMin: low.hits, hitsMax: high.hits },
     moving: model.bodies.flatMap((b) =>
       sweep.moving.has(b.id) ? b.parts.map((p) => p.partId) : []

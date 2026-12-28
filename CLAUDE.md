@@ -282,7 +282,8 @@ Further rules:
   limits): a model with a new rating is listed there. A limit of 0 is not set, never a guess. A
   parameter added to a model reaches old projects through `paramDefsOf`, not a migration.
 - Motion and cable checks (Phase 20): `core/physics/jointSweep.ts` is forward kinematics on the
-  physics model (closed loops refused); `features/motion` checks real meshes by BVH (`solid.ts`,
+  physics model, with closed loops solved by Newton along the branch
+  they were built on (`linkage.ts`, `loopSolver.ts`; locked or loose loops are refused); `features/motion` checks real meshes by BVH (`solid.ts`,
   `meshOverlap.ts`) in generators that `motionService.ts` runs a few ms at a time and can cancel.
   Results are session state naming the document they came from (`motionStore`); any change to
   what was checked hides them. Ghosts only: a check never moves a part. Bends are judged on

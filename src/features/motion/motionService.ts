@@ -20,9 +20,11 @@ export const CLASH_TOLERANCE_MM = 0.1
 export const REFUSALS: Readonly<Record<SweepRefusal, string>> = {
   notAJoint: "This mate moves nothing now: it is suppressed, or its parts are hidden.",
   grounded: "Both of its parts are fixed to the ground, so it cannot move.",
-  loop: "It is part of a closed loop, so other joints would have to move with it. Use test mode.",
   coupledLoop:
-    "A joint coupled to it is part of a closed loop, so others would have to move too. Use test mode.",
+    "A gear or belt joins it to a joint in the same closed loop, which this check cannot follow. Use test mode.",
+  locked: "The closed loop it is part of leaves it no way to move.",
+  loose:
+    "The closed loop it is part of can move in more than one way, so this joint alone does not decide where the parts go. Set another of its joints to Fixed, or use test mode.",
 }
 
 let token = 0

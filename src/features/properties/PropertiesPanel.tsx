@@ -10,6 +10,7 @@ import { ConnectAnchors } from "./ConnectAnchors"
 import { CoupleMates } from "./CoupleMates"
 import { ConnectorProperties } from "./ConnectorProperties"
 import { GroupProperties } from "./GroupProperties"
+import { MassSection } from "./MassSection"
 import { MateProperties } from "./MateProperties"
 import { NewMateProperties } from "./NewMateProperties"
 import { NodeProperties } from "./NodeProperties"
@@ -78,6 +79,12 @@ export function PropertiesPanel() {
         className="p-3 outline-none select-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
         {content}
+        {/* Parts and groups only: mass means nothing for an anchor, a mate or a block. */}
+        {!newMate && selection.every((i) => i.kind === "part" || i.kind === "group") && (
+          <div className="mt-4 border-t border-border pt-3">
+            <MassSection />
+          </div>
+        )}
       </div>
     </ScrollArea>
   )

@@ -1,6 +1,8 @@
 import { Box } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { PowerBudgetButton } from "@/features/simulation/PowerBudgetButton"
 import { ResultsButton } from "@/features/simulation/ResultsButton"
+import { SweepButton } from "@/features/simulation/SweepButton"
 import { TimeRunButton } from "@/features/simulation/TimeRunButton"
 import { AddBlockMenu } from "./AddBlockMenu"
 
@@ -13,7 +15,7 @@ export function SchematicToolbar({
   onAddBlackBox: () => void
 }) {
   return (
-    <div className="flex items-center gap-1" role="group" aria-label="Schematic tools">
+    <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Schematic tools">
       <AddBlockMenu onPick={onAddBlock} />
       <Button
         size="sm"
@@ -26,7 +28,9 @@ export function SchematicToolbar({
         Black box
       </Button>
       <ResultsButton />
+      <PowerBudgetButton />
       <TimeRunButton />
+      <SweepButton />
     </div>
   )
 }

@@ -39,6 +39,7 @@ export const ELECTROMECHANICAL: ModelDef[] = [
       num("pulseMax", "Pulse at the other", "s", 0.0025, { min: 0 }, true),
       num("idleCurrent", "Idle current", "A", 0.01, { min: 0 }, true),
       num("stallCurrent", "Stall current", "A", 1, { min: 0 }, true),
+      num("minVoltage", "Minimum supply, 0 = not set", "V", 0, { min: 0, max: 100 }),
     ],
   },
   {

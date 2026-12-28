@@ -83,6 +83,12 @@ export const num = (
   ...(typical && { source: TYPICAL }),
 })
 
+/** A number parameter whose default is a published value: `source` says which. */
+export const sourced = (def: ParamDef, source: NonNullable<ParamDef["source"]>): ParamDef => ({
+  ...def,
+  source,
+})
+
 export const flag = (key: string, name: string, value: boolean): ParamDef => ({
   key,
   name,

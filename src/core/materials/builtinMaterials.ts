@@ -60,6 +60,28 @@ export const BUILTIN_MATERIALS: readonly BuiltinMaterial[] = [
     lookSource: "IOR 1.46 (Bodurov fit at 589 nm); artistic natural colour",
   },
   {
+    key: "std.petg",
+    name: "PETG",
+    densityKgM3: 1270,
+    density: {
+      source: "MG Chemicals PETG TDS 2.01 (ASTM D1505) and Fillamentum PETG (ASTM D792)",
+      confidence: "high",
+    },
+    look: look({ color: "#e9ecea", roughness: 0.3 }),
+    lookSource: "Artistic natural colour, glossier than PLA; IOR unknown (default)",
+  },
+  {
+    key: "std.petg-cf",
+    name: "PETG-CF (carbon-fibre filled)",
+    densityKgM3: 1250,
+    density: {
+      source: "Bambu Lab PETG-CF TDS, ISO 1183; another maker's 15 % fibre grade is 1.23 g/cm³",
+      confidence: "medium",
+    },
+    look: look({ color: "#2b2c2e", roughness: 0.8 }),
+    lookSource: "Artistic matt black; IOR unknown (default)",
+  },
+  {
     key: "std.pc-clear",
     name: "Polycarbonate (clear)",
     densityKgM3: 1200,

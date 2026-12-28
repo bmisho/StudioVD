@@ -68,6 +68,56 @@
   "used": {}
  },
  {
+  "key": "std.petg",
+  "name": "PETG",
+  "densityKgM3": 1270,
+  "densityRange": [
+   1270,
+   1270
+  ],
+  "densitySources": [
+   "https://mgchemicals.com/downloads/tds/tds-3d-filaments-petg.pdf",
+   "https://matterhackers.com/r/CkIF3k"
+  ],
+  "densityConfidence": "high",
+  "densityNotes": "MG Chemicals PETG TDS, Ver. 2.01, 1 May 2023: 1.27 g/cm3, ASTM D1505. Fillamentum PETG: 1.27 g/cm3, ASTM D792. Solid filament: a partly infilled print is lighter, so FDM parts should use massOverrideKg.",
+  "appearance": {
+   "colorHex": "#e9ecea",
+   "metalness": 0,
+   "roughness": 0.3
+  },
+  "appearanceSources": [],
+  "appearanceConfidence": "low (artistic defaults)",
+  "appearanceNotes": "Colour and roughness are artistic. No measured IOR was looked up, so the default 1.5 applies.",
+  "factCheck": "Datasheets read on 2026-12-26 (PLAN 18.6).",
+  "used": {}
+ },
+ {
+  "key": "std.petg-cf",
+  "name": "PETG-CF (carbon-fibre filled)",
+  "densityKgM3": 1250,
+  "densityRange": [
+   1230,
+   1250
+  ],
+  "densitySources": [
+   "https://polyalkemi.no/wp-content/uploads/2023/08/Bambu_PETG-CF_Technical_Data_Sheet_V2.pdf",
+   "https://cdn.shopify.com/s/files/1/0685/9168/1815/files/PETG_CF_v2.pdf"
+  ],
+  "densityConfidence": "medium",
+  "densityNotes": "Bambu PETG-CF TDS (header V3.0, file name V2): 1.25 g/cm3, ISO 1183. Siddament PETG-CF, 15 wt% chopped fibre: 1.23 g/cm3, no test method given. Medium confidence: the density depends on the maker's fibre content and on voids.",
+  "appearance": {
+   "colorHex": "#2b2c2e",
+   "metalness": 0,
+   "roughness": 0.8
+  },
+  "appearanceSources": [],
+  "appearanceConfidence": "low (artistic defaults)",
+  "appearanceNotes": "Colour and roughness are artistic (matt black).",
+  "factCheck": "Datasheets read on 2026-12-26 (PLAN 18.6).",
+  "used": {}
+ },
+ {
   "key": "std.pc-clear",
   "name": "Polycarbonate (clear)",
   "densityKgM3": 1200,

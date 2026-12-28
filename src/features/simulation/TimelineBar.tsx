@@ -45,7 +45,7 @@ export function TimelineBar() {
   return (
     <section
       aria-label="Time run"
-      className="flex items-center gap-2 border-t border-border bg-surface px-2 py-1.5 text-xs"
+      className="flex flex-wrap items-center gap-2 border-t border-border bg-surface px-2 py-1.5 text-xs"
     >
       {status === "running" && <p role="status">Running the circuit through time…</p>}
       {status === "failed" && (

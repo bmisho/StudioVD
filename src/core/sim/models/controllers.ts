@@ -1,5 +1,5 @@
-import { pin, signal, type ModelDef } from "./define"
-import type { Port } from "@/core/schema/schematic"
+import type { ParamDef, Port } from "@/core/schema/schematic"
+import { num, pin, signal, sourced, type ModelDef } from "./define"
 
 /** A board's pins: power terminals, digital outputs (PWM-capable) and analog inputs. */
 function board(digital: string[], analog: string[], power: Port[]): Port[] {
@@ -13,10 +13,30 @@ function board(digital: string[], analog: string[], power: Port[]): Port[] {
 const range = (prefix: string, from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => `${prefix}${from + i}`)
 
+/** The least voltage a power pin needs (PLAN 19.3): published, or 0 where no source is known. */
+const least = (key: string, name: string, volts: number, source?: ParamDef["source"]) => {
+  const def = num(key, `Minimum on ${name}, 0 = not set`, "V", volts, { min: 0, max: 100 })
+  return source ? sourced(def, source) : def
+}
+
+const datasheet = (ref: string, note: string) => ({
+  kind: "datasheet" as const,
+  ref,
+  note,
+  confidence: "high" as const,
+})
+
+/** 16 MHz on the straight line from 10 MHz at 2.7 V to 20 MHz at 4.5 V: 3.78 V. */
+const AVR_16MHZ = least("minV5", "5V", 3.78, {
+  kind: "computed",
+  ref: "https://www.mikrocontroller.net/attachment/83161/SpeedGrades.pdf",
+  note: "ATmega328P at 16 MHz, between its 10 MHz at 2.7 V and 20 MHz at 4.5 V (the straight line is stated for the ATmega48/88/168)",
+  confidence: "medium",
+})
+
 const program = {
   category: "controllers" as const,
   symbol: "mcu",
-  params: [],
   programmable: true,
 }
 
@@ -36,6 +56,18 @@ export const CONTROLLERS: ModelDef[] = [
       pin("gnd", "GND"),
     ]),
     ...program,
+    params: [
+      least(
+        "minVin",
+        "VIN",
+        7,
+        datasheet(
+          "https://docs.arduino.cc/resources/datasheets/A000066-datasheet.pdf",
+          "Arduino UNO R3 datasheet, recommended operating conditions: 7 to 12 V"
+        )
+      ),
+      AVR_16MHZ,
+    ],
   },
   {
     id: "mcu.arduinoNano",
@@ -48,6 +80,7 @@ export const CONTROLLERS: ModelDef[] = [
       pin("gnd", "GND"),
     ]),
     ...program,
+    params: [least("minVin", "VIN", 0), AVR_16MHZ],
   },
   {
     id: "mcu.esp32",
@@ -73,6 +106,18 @@ export const CONTROLLERS: ModelDef[] = [
       [pin("vin", "5V"), pin("v3", "3V3"), pin("gnd", "GND")]
     ),
     ...program,
+    params: [
+      least("minVin", "5V", 0),
+      least(
+        "minV3",
+        "3V3",
+        3,
+        datasheet(
+          "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf",
+          "ESP32-WROOM-32 datasheet, table 13: VDD33 3.0 to 3.6 V"
+        )
+      ),
+    ],
   },
   {
     id: "mcu.pico",
@@ -85,5 +130,17 @@ export const CONTROLLERS: ModelDef[] = [
       [pin("vsys", "VSYS"), pin("v3", "3V3"), pin("gnd", "GND")]
     ),
     ...program,
+    params: [
+      least(
+        "minVsys",
+        "VSYS",
+        1.8,
+        datasheet(
+          "https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf",
+          "Raspberry Pi Pico datasheet, section 2.3: VSYS 1.8 to 5.5 V"
+        )
+      ),
+      least("minV3", "3V3", 0),
+    ],
   },
 ]

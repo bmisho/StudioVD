@@ -2,10 +2,10 @@ import { anchorWorld } from "@/core/assembly/mateSnap"
 import { unionFind } from "@/core/assembly/unionFind"
 import { add, normalize, rotate, scale, sub } from "@/core/math/vec3"
 import type { Anchor, Coupling, Mate, MateType, Part, PartId, SceneDocument } from "@/core/schema"
-import { densityKgM3ToKgMm3 } from "@/core/units"
 import { beltCouplings } from "./beltCouplings"
 import { couplingKinds } from "./couplingRatio"
 import { mateCoordinate } from "./mateCoordinate"
+import { partMass } from "./partMass"
 import type {
   ColliderKind,
   PhysicsBodyModel,
@@ -17,11 +17,7 @@ import type {
 
 export type * from "./modelTypes"
 
-/**
- * Density for parts without a material: steel, 7850 kg/m³ (EN 1991-1-1 Annex A and steel design
- * guides; `docs/research/materials.json`).
- */
-export const DEFAULT_DENSITY_KG_M3 = 7850
+export { DEFAULT_DENSITY_KG_M3 } from "./partMass"
 
 type ModelSource = Pick<
   SceneDocument,
@@ -119,12 +115,6 @@ function partModel(doc: ModelSource, part: Part, body: PhysicsBodyModel): Physic
   const asset = doc.assets[part.assetId]
   const { min, max } = asset?.bboxMm ?? { min: [0, 0, 0], max: [0, 0, 0] }
   const half = scale(sub(max, min), 0.5)
-  const density = densityKgM3ToKgMm3(
-    has(doc.materials, part.materialId)?.densityKgM3 ?? DEFAULT_DENSITY_KG_M3
-  )
-  // A closed mesh's own volume; else its box (an open shell has no volume to trust).
-  const closed = asset?.watertight === true && (asset.volumeMm3 ?? 0) > 0
-  const volume = closed ? (asset.volumeMm3 ?? 0) : 8 * half[0] * half[1] * half[2]
   const kind: ColliderKind = part.collider === "trimesh" && !body.grounded ? "hull" : part.collider
   return {
     partId: part.id,
@@ -133,7 +123,6 @@ function partModel(doc: ModelSource, part: Part, body: PhysicsBodyModel): Physic
     rotation: [...part.pose.quaternion],
     box: { centerMm: scale(add(min, max), 0.5), halfExtentsMm: half },
     collider: kind,
-    // Never massless: a zero-volume box (a flat import) still weighs a milligram.
-    massKg: part.massOverrideKg ?? Math.max(density * volume, 1e-6),
+    massKg: partMass(doc, part).massKg,
   }
 }

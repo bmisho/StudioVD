@@ -20,6 +20,7 @@ export const DRIVERS: ModelDef[] = [
     params: [
       num("rOn", "Switch resistance (each side)", "Ω", 0.5, { min: 0 }, true),
       num("maxCurrent", "Maximum current", "A", 1.2, { min: 0 }, true),
+      num("minVoltage", "Minimum supply, 0 = not set", "V", 0, { min: 0, max: 100 }),
     ],
   },
   {
@@ -43,6 +44,7 @@ export const DRIVERS: ModelDef[] = [
     params: [
       num("currentLimit", "Current limit", "A", 1, { min: 0 }, true),
       num("microsteps", "Microsteps", "1", 16, { min: 1, max: 256 }),
+      num("minVoltage", "Minimum supply, 0 = not set", "V", 8, { min: 0, max: 100 }, true),
     ],
   },
   {

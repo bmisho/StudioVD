@@ -19,7 +19,12 @@ export async function importFixture(page: Page, file: string) {
   await dialog.getByRole("button", { name: "Import" }).click()
   await expect(dialog).toBeHidden({ timeout: 30_000 })
   const parts = await page.evaluate(() => window.__STUDIOVD_VIEWPORT__?.parts() ?? [])
-  const id = parts[before]?.id ?? ""
+  const id = parts[before]?.id
+  // The part is in before the dialog closes. Without one the import failed: say what the app said.
+  if (!id) {
+    const said = await page.getByRole("region", { name: /Notifications/ }).allInnerTexts()
+    throw new Error(`Importing ${file} added no part. The app said: ${said.join(" ") || "nothing"}`)
+  }
   await expect
     .poll(() => page.evaluate((i) => window.__STUDIOVD_VIEWPORT__?.partMesh(i)?.loaded, id))
     .toBe(true)

@@ -269,6 +269,12 @@ Further rules:
   behaviour's `advance` carries its `state` over `dt` (explicit). Water (`core/sim/hydro.ts`)
   is gauge pressure and mass flow like the rest of the fluid domain: a tank's level is state,
   its bottom holds ρ·g·level, holes and standpipes are the textbook orifice and weir laws.
+- Electrical checks (Phase 19): `core/sim/analysis` repeats the same solve: the worst case
+  (`stalled`), the power budget, sweeps (each point solved afresh through injected parameters,
+  never the document), all in `simulation.worker.ts` via `simulation/analysisService.ts`. Limits
+  live in `engine/limits.ts` (supply pins with a minimum; "near" is the same check with tightened
+  limits): a model with a new rating is listed there. A limit of 0 is not set, never a guess. A
+  parameter added to a model reaches old projects through `paramDefsOf`, not a migration.
 - Bindings (Phase 13): 3D → solver goes through `core/bindings/sample.ts` at the poses drawn
   now (part objects in test mode); the solver's results come back as `simVisualStore` entries
   that each part's overlays read (glow, tint, arrows, labels, ghosts: overlays like the

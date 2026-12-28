@@ -7,6 +7,7 @@ import { PartAnchors } from "@/features/assembly/PartAnchors"
 import { PartHighlight, type HighlightState } from "../highlight/PartHighlight"
 import { PartSimLook } from "../simLook/PartSimLook"
 import { PartSimMarks } from "../simLook/PartSimMarks"
+import { PartWater } from "../simLook/PartWater"
 import { viewportHover } from "../picking/hoverStore"
 import { edgeLineMaterial } from "../materials/materialCache"
 import { noRaycast, setPickRef } from "../picking/pickTarget"
@@ -64,6 +65,7 @@ export const PartView = memo(function PartView({ part, asset, selected, glyphs }
       <PartHighlight geometry={geometry} state={state} />
       <PartSimLook partId={part.id} geometry={geometry} />
       <PartSimMarks partId={part.id} geometry={geometry} />
+      <PartWater partId={part.id} geometry={geometry} />
       <PartAnchors ids={glyphs} />
       <AnchorPreview partId={part.id} />
     </group>

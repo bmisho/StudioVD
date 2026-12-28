@@ -4,7 +4,7 @@ import {
   type ConnectRefusal,
   type PortRef,
 } from "@/core/sim/connections"
-import { blockDefOf, findModel } from "@/core/sim/models/registry"
+import { blockDefOf, findModel, paramDefsOf } from "@/core/sim/models/registry"
 import { paramValue } from "@/core/sim/params"
 import {
   newId,
@@ -132,15 +132,17 @@ export function schematicActions(set: Set, get: Get): SchematicActions {
     setNodeParam: (id, key, value) => {
       const { doc } = get()
       const node = Object.hasOwn(doc.schematic.nodes, id) ? doc.schematic.nodes[id] : undefined
-      const def = node
-        ? doc.schematic.blockDefs[node.blockDefId]?.params.find((p) => p.key === key)
-        : undefined
+      const block = node ? doc.schematic.blockDefs[node.blockDefId] : undefined
+      const def = block ? paramDefsOf(block).find((p) => p.key === key) : undefined
       if (!node || !def) return
       const next = value === null ? null : paramValue(def, value)
       if (value !== null && next === null) return
       set((s) => {
         const n = s.doc.schematic.nodes[id]
-        if (!n) return
+        const own = n && s.doc.schematic.blockDefs[n.blockDefId]
+        if (!n || !own) return
+        // A parameter its model gained after the project copied the block (PLAN 19).
+        if (next !== null && !own.params.some((p) => p.key === key)) own.params.push({ ...def })
         if (next === null || next === def.default) delete n.paramValues[key]
         else n.paramValues[key] = next
       })

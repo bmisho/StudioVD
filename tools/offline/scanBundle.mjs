@@ -38,6 +38,15 @@ export const ALLOWLIST = [
     "https://github.com/react-spring/react-use-measure/#resize-observer-polyfills",
     "https://opencollective.com/react-three-fiber",
   ].map((exact) => ({ exact, why: "package metadata or doc links embedded by R3F" })),
+  ...[
+    "https://www.mikrocontroller.net/attachment/83161/SpeedGrades.pdf",
+    "https://docs.arduino.cc/resources/datasheets/A000066-datasheet.pdf",
+    "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf",
+    "https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf",
+  ].map((exact) => ({
+    exact,
+    why: "datasheet named as a board parameter's source: saved as text, never opened (Phase 19)",
+  })),
   { exact: "https://${e}flow.dev/error#001", why: "React Flow error-message link (text only)" },
   ...["https://reactflow.dev/", "https://reactflow.dev?utm_source=attribution"].map((exact) => ({
     exact,

@@ -27,6 +27,22 @@ describe("part actions", () => {
     expect(Object.keys(store.getState().doc.mates)).toHaveLength(1)
   })
 
+  it("BOM records are validated, compared and removed when empty (PLAN 18.3)", () => {
+    const { store, base } = rigStore()
+    const bom = () => store.getState().doc.parts[base]?.bom
+    const before = store.getState().doc
+    store.getState().setPartBom(base, { currency: "eur" })
+    expect(store.getState().doc).toBe(before) // refused
+    store.getState().setPartBom(base, { partNumber: "B-1", vendor: undefined, unitCost: 12.5 })
+    expect(bom()).toEqual({ partNumber: "B-1", unitCost: 12.5 })
+    expect(Object.keys(bom() ?? {})).toEqual(["partNumber", "unitCost"])
+    const stored = store.getState().doc
+    store.getState().setPartBom(base, { unitCost: 12.5, partNumber: "B-1" })
+    expect(store.getState().doc).toBe(stored) // the same record: no undo entry
+    store.getState().setPartBom(base, undefined)
+    expect(store.getState().doc.parts[base]).not.toHaveProperty("bom")
+  })
+
   it("visibility, grounding and renames change only what differs", () => {
     const { store, base, leaf } = rigStore()
     store.getState().setPartsGrounded([base], true) // already grounded: no entry

@@ -65,6 +65,7 @@
   --glow-amber: #ff9f0a;
   --sim-cool: #0284c7;
   --sim-hot: #dc2626;
+  --water-3d: #0891b2; /* cyan-600, translucent in 3D only */
 
   /* Schematic domains (each >= 3:1 on white; always paired with a line pattern) */
   --domain-electrical: #ea580c;

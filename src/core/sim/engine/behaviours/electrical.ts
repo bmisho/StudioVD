@@ -1,29 +1,12 @@
 import { conductance, effortSource, twoTerminal } from "../stampKit"
-import { num, type Behaviour, type Instance } from "../types"
+import { num, type Behaviour } from "../types"
+import { battery } from "./battery"
+import { converter } from "./converter"
 import { junction } from "./junction"
+import { rated, SHORT } from "./ratings"
 
 // Electrical blocks (PLAN 11.3, 12.3): steady state, so capacitors are open and inductors are
 // their winding resistance.
-
-/** Below this a resistance is an ideal short (a branch, not a huge conductance). */
-const SHORT = 1e-9
-
-export const rated = (what: string, value: number, unit: string, limit: number) =>
-  `${what} ${value.toPrecision(3)} ${unit} is over its ${limit.toPrecision(3)} ${unit} rating.`
-
-/** A source behind a resistance (Norton), or ideal when the resistance is 0. */
-const theveninBranches = (c: Instance) => (num(c, "rInternal") > SHORT ? 0 : 1)
-
-const battery: Behaviour = {
-  branches: theveninBranches,
-  stamp: (s, c) => {
-    const [emf, r] = [num(c, "emf"), num(c, "rInternal")]
-    if (r > SHORT) {
-      const v = s.e("pos") - s.e("neg")
-      twoTerminal(s, "pos", "neg", (v - emf) / r, 1 / r)
-    } else effortSource(s, "pos", "neg", emf, 0)
-  },
-}
 
 /** A bench supply: a voltage until its current limit, then that current (state `limited`). */
 const supply: Behaviour = {
@@ -47,8 +30,8 @@ const supply: Behaviour = {
     c.state.limited = next
     return next !== limited
   },
-  check: (c) =>
-    c.state.limited === true
+  check: (c, r) =>
+    c.state.limited === true || (c.tightened && -r.x(0) > num(c, "currentLimit"))
       ? [
           {
             code: "current-limit",
@@ -153,6 +136,7 @@ const ammeter: Behaviour = {
 export const ELECTRICAL_BEHAVIOURS: Readonly<Record<string, Behaviour>> = {
   "electrical.battery": battery,
   "electrical.supply": supply,
+  "electrical.converter": converter,
   "electrical.ground": { grounds: ["gnd"] },
   "electrical.resistor": resistor,
   "electrical.capacitor": capacitor,

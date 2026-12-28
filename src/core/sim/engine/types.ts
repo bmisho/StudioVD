@@ -61,6 +61,10 @@ export interface Instance {
   media?: Readonly<Record<string, Medium>>
   /** Where a time run is (Phase 17); absent in a steady solve. */
   clock?: Clock | undefined
+  /** The worst case (PLAN 19.4): a motor or servo here is held still, whatever its load. */
+  stalled?: boolean
+  /** Its limits are tightened by a margin, to find what is close to one (PLAN 19.6). */
+  tightened?: boolean
 }
 
 /** A time run's step (Phase 17): the time solved at and the step to the next, s. */
@@ -79,6 +83,8 @@ export interface Behaviour {
   stamp?: (s: Stamper, c: Instance, r: Reader) => void
   /** Signal outputs from the inputs and the conserved solution. */
   evaluate?: (c: Instance, r: Reader) => Record<string, SignalValue>
+  /** Before a solve: forgets memories that belong to one solve only. */
+  begin?: (c: Instance) => void
   /** After a converged solve: update `state` (hysteresis); true when it changed. */
   settle?: (c: Instance, r: Reader) => boolean
   /**

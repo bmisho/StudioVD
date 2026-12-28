@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
 import {
   Select,
   SelectContent,
@@ -13,25 +12,16 @@ import { NumberField } from "@/features/materials/controls/NumberField"
 import type { ConnectorPatch } from "@/store/document/connectorActions"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { CableLook } from "./CableLook"
+import { CableBend } from "./CableBend"
+import { CableRow } from "./CableRow"
 import { CableWaypoints } from "./CableWaypoints"
+import { CableWires } from "./CableWires"
 
 const SLACK = [
   { value: "arc", label: "Arcs" },
   { value: "wave", label: "Waves" },
   { value: "coil", label: "Coil" },
 ] as const
-
-/** A label and its control on one row, the inspector's layout. */
-function Row({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
-  return (
-    <div className="grid grid-cols-[1fr_7rem] items-center gap-2 text-xs">
-      <Label htmlFor={id} className="font-normal text-muted-foreground">
-        {label}
-      </Label>
-      {children}
-    </div>
-  )
-}
 
 /**
  * A cable's own fields (PLAN 16.3): the length it is cut to, with its route and what that
@@ -53,14 +43,14 @@ export function CableFields({ cable: c }: { cable: Cable }) {
     min: number,
     max: number
   ) => (
-    <Row key={key} id={`cable-${c.id}-${key}`} label={label}>
+    <CableRow key={key} id={`cable-${c.id}-${key}`} label={label}>
       <NumberField
         id={`cable-${c.id}-${key}`}
         value={Number(value.toFixed(3))}
         clamp={(v) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : null)}
         onChange={(v) => update({ [key]: v })}
       />
-    </Row>
+    </CableRow>
   )
   const shortBy = Number(short ?? 0)
   return (
@@ -91,7 +81,7 @@ export function CableFields({ cable: c }: { cable: Cable }) {
       )}
       {number("outerMm", "Diameter (mm)", c.outerMm, 0.1, 100)}
       {number("leadMm", "Straight out of each end (mm)", c.leadMm, 0, 1e5)}
-      <Row id={`cable-${c.id}-conductors`} label="Wires">
+      <CableRow id={`cable-${c.id}-conductors`} label="Wires">
         <Select
           value={String(c.conductors)}
           onValueChange={(v) => update({ conductors: v === "2" ? 2 : 1 })}
@@ -108,9 +98,9 @@ export function CableFields({ cable: c }: { cable: Cable }) {
             </SelectItem>
           </SelectContent>
         </Select>
-      </Row>
+      </CableRow>
       {c.conductors === 2 && number("pitchMm", "One twist every (mm)", c.pitchMm, 1, 1e4)}
-      <Row id={`cable-${c.id}-slack`} label="Spare length as">
+      <CableRow id={`cable-${c.id}-slack`} label="Spare length as">
         <Select
           value={c.slack}
           onValueChange={(v) => {
@@ -129,9 +119,11 @@ export function CableFields({ cable: c }: { cable: Cable }) {
             ))}
           </SelectContent>
         </Select>
-      </Row>
+      </CableRow>
       <CableLook cable={c} />
       <CableWaypoints cable={c} />
+      <CableBend cable={c} />
+      <CableWires cable={c} />
     </>
   )
 }

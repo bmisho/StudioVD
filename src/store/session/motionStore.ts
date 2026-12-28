@@ -1,8 +1,8 @@
 import { create } from "zustand"
 import type { JointSweep } from "@/core/physics/jointSweep"
 import type { PhysicsModel } from "@/core/physics/modelTypes"
+import type { MotionResult } from "@/core/physics/motionResult"
 import type { MateId, SceneDocument } from "@/core/schema"
-import type { MotionResult } from "@/features/motion/motionTypes"
 
 // A joint's motion check (PLAN 20.3): session state. The result is one object, replaced and
 // never edited, and names the document it was worked out from: any later one makes it stale.
@@ -13,6 +13,8 @@ export interface MotionRun {
   model: PhysicsModel
   sweep: JointSweep
   result: MotionResult
+  /** Parts whose mesh was not in: checked as their box. */
+  boxes: number
 }
 
 export interface MotionState {

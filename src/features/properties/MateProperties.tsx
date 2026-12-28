@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button"
 import { anchorOnPart } from "@/core/assembly/anchorNames"
 import type { SnapRefusal } from "@/core/assembly/mateSnap"
 import type { AnchorId, MateId, SceneDocument } from "@/core/schema"
+import { MotionCheck } from "@/features/motion/MotionCheck"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { useSessionStore } from "@/store/session/sessionStore"
 import { FOCUSABLE_HEADING, mateHeadingId, rescueFocusTo } from "./inspectorFocus"
@@ -74,6 +75,7 @@ export function MateProperties({ id }: { id: MateId }) {
       <MateLimits mate={mate} onChange={(limits) => update(id, { limits })} />
       <MateReading mate={mate} />
       <MateCouplings id={id} />
+      <MotionCheck key={id} mate={mate} />
       <BindingsSection entity={id} preset={{ from: { kind: "mateCoordinate", mate: id } }} />
       <PropertyToggle
         label="Contacts between its parts"

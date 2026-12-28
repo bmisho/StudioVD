@@ -1,11 +1,12 @@
 import type { Matrix4 } from "three"
 import type { Rigid } from "@/core/math/rigid"
 import { sweepPositions } from "@/core/physics/jointSweep"
+import type { Clash, MotionResult, MotionSample } from "@/core/physics/motionResult"
 import type { PartId } from "@/core/schema"
 import { cablesAt } from "./cableSamples"
 import { meshOverlap } from "./meshOverlap"
 import { matrixOf, posesAt } from "./motionPoses"
-import type { Clash, MotionInput, MotionResult, MotionSample } from "./motionTypes"
+import type { MotionInput } from "./motionTypes"
 import type { Solid } from "./solid"
 
 /** Halvings between the last free position and the first that collides: 1/64 of a step. */

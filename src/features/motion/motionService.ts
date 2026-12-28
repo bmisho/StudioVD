@@ -1,6 +1,7 @@
 import { jointSweep, type SweepRefusal } from "@/core/physics/jointSweep"
 import { physicsModelFromDocument } from "@/core/physics/physicsModel"
 import type { MateId, Part, SceneDocument } from "@/core/schema"
+import { deepEqual } from "@/core/util/deepEqual"
 import { assetBoxGeometry } from "@/features/viewport/parts/assetBoxGeometry"
 import { assetCache } from "@/features/viewport/parts/assetCache"
 import { partObstacles } from "@/features/viewport/parts/partObstacles"
@@ -26,15 +27,28 @@ export const REFUSALS: Readonly<Record<SweepRefusal, string>> = {
 
 let token = 0
 
-/** The changes that make a check stale: anything it looked at. */
-export const sameAssembly = (a: SceneDocument, b: SceneDocument): boolean =>
+/** The mates as the check saw them; the checked mate's own limits do not matter to it. */
+function sameMates(a: SceneDocument["mates"], b: SceneDocument["mates"], mate: MateId): boolean {
+  if (a === b) return true
+  const ids = Object.keys(a) as MateId[]
+  if (ids.length !== Object.keys(b).length) return false
+  return ids.every((id) => {
+    const [x, y] = [a[id], b[id]]
+    if (x === y) return true
+    if (!x || !y || id !== mate) return false
+    return deepEqual({ ...x, limits: null }, { ...y, limits: null })
+  })
+}
+
+/** False once anything the check looked at has changed. */
+export const sameAssembly = (a: SceneDocument, b: SceneDocument, mate: MateId): boolean =>
   a === b ||
   (a.parts === b.parts &&
     a.assets === b.assets &&
     a.anchors === b.anchors &&
-    a.mates === b.mates &&
     a.couplings === b.couplings &&
-    a.connectors === b.connectors)
+    a.connectors === b.connectors &&
+    sameMates(a.mates, b.mates, mate))
 
 export function cancelMotionCheck(): void {
   token++
@@ -56,6 +70,7 @@ export async function startMotionCheck(
   }
   const { sweep } = found
   useMotionStore.setState({ running: { mate, progress: 0 }, run: null, message: null })
+  let boxes = 0
   const work = motionCheck({
     doc,
     model,
@@ -64,8 +79,10 @@ export async function startMotionCheck(
     toleranceMm: CLASH_TOLERANCE_MM,
     solid: (part: Part) => {
       const asset = Object.hasOwn(doc.assets, part.assetId) ? doc.assets[part.assetId] : undefined
-      // Its box while the mesh is not in, as the 3D view draws it.
-      return asset ? solidOf(assetCache.getFor(asset)?.geometry ?? assetBoxGeometry(asset)) : null
+      if (!asset) return null
+      const loaded = assetCache.getFor(asset)?.geometry
+      if (!loaded) boxes++ // its box while the mesh is not in, as the 3D view draws it
+      return solidOf(loaded ?? assetBoxGeometry(asset))
     },
     obstacles: (parts) => partObstacles({ parts, assets: doc.assets }).clear,
   })
@@ -80,13 +97,17 @@ export async function startMotionCheck(
           0,
           result.samples.findIndex((s) => s.q === sweep.zero)
         )
-        useMotionStore.setState({ running: null, run: { mate, doc, model, sweep, result }, index })
+        useMotionStore.setState({
+          running: null,
+          run: { mate, doc, model, sweep, result, boxes },
+          index,
+        })
         return
       }
       useMotionStore.setState({ running: { mate, progress: step.value } })
       await new Promise((resolve) => setTimeout(resolve, 0))
       if (mine !== token) return
-      if (!sameAssembly(useDocumentStore.getState().doc, doc)) {
+      if (!sameAssembly(useDocumentStore.getState().doc, doc, mate)) {
         useMotionStore.setState({ running: null, message: "The assembly changed: check again." })
         return
       }

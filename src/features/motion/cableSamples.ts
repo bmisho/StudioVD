@@ -2,8 +2,9 @@ import { Box3, Vector3 } from "three"
 import { checkCable } from "@/core/connectors/cableChecks"
 import { cableLayout, type Cable } from "@/core/connectors/cableMesh"
 import { connectorFrames } from "@/core/connectors/frames"
+import type { CableTrouble } from "@/core/physics/motionResult"
 import { matrixOf, posesAt } from "./motionPoses"
-import type { CableTrouble, MotionInput } from "./motionTypes"
+import type { MotionInput } from "./motionTypes"
 import type { Solid } from "./solid"
 
 /**

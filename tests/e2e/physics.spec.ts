@@ -26,8 +26,7 @@ test("test mode: dragging the leaf into the base stops it at the face", async ({
   // The rig, test mode and 24 dragged steps with a probe read each: past 30 s on a GPU-less
   // runner beside a WebKit worker (CI on the v0.2.1 tag).
   test.setTimeout(60_000)
-  await page.goto("/")
-  await waitForViewport(page)
+  await waitForViewport(page) // the page fixture loaded the app: no second page.goto
   const { leaf } = await insertTestRig(page)
   const design = await partPose(page, leaf)
   await page.keyboard.press("Control+1") // front view: the drag plane is the hinge's plane
@@ -92,8 +91,7 @@ test("test mode: dragging the leaf into the base stops it at the face", async ({
 test("leaving test mode from the keyboard refreshes the hover under a still cursor", async ({
   page,
 }) => {
-  await page.goto("/")
-  await waitForViewport(page)
+  await waitForViewport(page) // the page fixture loaded the app: no second page.goto
   const { leaf } = await insertTestRig(page)
   await page.keyboard.press("Control+1")
   await enterTestMode(page)
@@ -124,8 +122,7 @@ test("leaving test mode from the keyboard refreshes the hover under a still curs
 // tested pose as one undo entry, with the hinge still exact (no "Snap again").
 test("test mode: the hinge reads live, and Apply Pose keeps the pose", async ({ page }) => {
   test.setTimeout(90_000)
-  await page.goto("/")
-  await waitForViewport(page)
+  await waitForViewport(page) // the page fixture loaded the app: no second page.goto
   const { leaf } = await insertTestRig(page)
   const design = await partPose(page, leaf)
   await page.keyboard.press("Control+1")

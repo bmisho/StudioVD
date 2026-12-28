@@ -27,8 +27,9 @@ async function emptySpot(page: Page) {
 }
 
 test.describe("3D selection", () => {
+  // The page fixture has already loaded the app: a second page.goto("/") reloaded it while its
+  // 3D view started, which WebKit sometimes failed ("WebKit encountered an internal error").
   test.beforeEach(async ({ page }) => {
-    await page.goto("/")
     await waitForViewport(page)
   })
 

@@ -25,8 +25,12 @@ export async function importFixture(page: Page, file: string) {
     const said = await page.getByRole("region", { name: /Notifications/ }).allInnerTexts()
     throw new Error(`Importing ${file} added no part. The app said: ${said.join(" ") || "nothing"}`)
   }
+  // The mesh loads after the dialog closes; on a GPU-less runner the first render of a new part
+  // can hold the main thread for seconds (CI WebKit ran past the default 5 s).
   await expect
-    .poll(() => page.evaluate((i) => window.__STUDIOVD_VIEWPORT__?.partMesh(i)?.loaded, id))
+    .poll(() => page.evaluate((i) => window.__STUDIOVD_VIEWPORT__?.partMesh(i)?.loaded, id), {
+      timeout: 30_000,
+    })
     .toBe(true)
   return id
 }

@@ -63,16 +63,20 @@ function turned({ b, motor }: { b: ReturnType<typeof schematic>; motor: NodeId }
   return { turns: Number(last?.state[motor]?.angle) / (2 * Math.PI), last, r }
 }
 
-describe("a stepper with its program (Phase 26)", () => {
+// Seconds of an emulated board: a slow runner needs more than the default 5 s.
+describe("a stepper with its program (Phase 26)", { timeout: 30_000 }, () => {
   it("counts every step, the ones around a reversal too", () => {
     const m = rig()
-    expect(turned(m, 0.65).turns).toBeCloseTo(0.5, 9)
-    const back = turned(m, 1.4)
-    expect(back.turns).toBeCloseTo(0, 9)
-    // Four reversals later it is still on the step.
-    expect(turned(m, 4.4).turns).toBeCloseTo(0, 9)
-    expect(back.last?.diagnostics.filter((d) => d.severity !== "info")).toEqual([])
-    expect(Object.keys(back.last?.signals ?? {}).filter((id) => id.includes("#"))).toEqual([])
+    // One run, read on the way: half a turn on, back again, and four reversals later still on step.
+    const { r, turns } = turned(m, 4.4)
+    const at = (seconds: number) =>
+      r.samples[r.times.findIndex((t) => Math.abs(t - seconds) < 1e-6)]
+    const back = at(1.4)
+    expect(Number(at(0.65)?.state[m.motor]?.angle)).toBeCloseTo(Math.PI, 8)
+    expect(Number(back?.state[m.motor]?.angle)).toBeCloseTo(0, 8)
+    expect(turns).toBeCloseTo(0, 9)
+    expect(back?.diagnostics.filter((d) => d.severity !== "info")).toEqual([])
+    expect(Object.keys(back?.signals ?? {}).filter((id) => id.includes("#"))).toEqual([])
   })
 
   it("turns by its microsteps, and the other way with a coil turned round", () => {

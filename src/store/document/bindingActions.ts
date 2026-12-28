@@ -1,5 +1,14 @@
 import { checkBindingRefs } from "@/core/schema/bindingIntegrity"
-import { BindingSchema, COLLECTION_CAPS, newId, type Binding, type BindingId } from "@/core/schema"
+import {
+  BindingSchema,
+  COLLECTION_CAPS,
+  newId,
+  type Binding,
+  type BindingId,
+  type MateId,
+  type NodeId,
+} from "@/core/schema"
+import { jointKindOf } from "@/core/sim/live"
 import type { Get, Set } from "./actionTypes"
 import { pruneComponents } from "./componentUpkeep"
 
@@ -14,6 +23,8 @@ export interface BindingActions {
     patch: { scale?: number; offset?: number; min?: number | null; max?: number | null }
   ) => void
   deleteBindings: (ids: readonly BindingId[]) => void
+  /** The mate a "Hinge in 3D" or "Slide in 3D" block stands for (Phase 24); null: none. */
+  setBlockJoint: (node: NodeId, mate: MateId | null) => void
 }
 
 export function bindingActions(set: Set, get: Get): BindingActions {
@@ -58,5 +69,33 @@ export function bindingActions(set: Set, get: Get): BindingActions {
         for (const id of ids) delete s.doc.bindings[id]
         pruneComponents(s.doc)
       }),
+    setBlockJoint: (node, mate) => {
+      const { doc } = get()
+      const kind = jointKindOf(doc, node)
+      if (!kind || (mate !== null && doc.mates[mate]?.type !== kind)) return
+      const old = Object.values(doc.bindings).filter(
+        (b) => b.to.kind === "input" && b.to.node === node && b.to.port === "position"
+      )
+      if (
+        Object.values(doc.schematic.edges).some(
+          (e) => e.target === node && e.targetPort === "position"
+        )
+      )
+        return
+      if (Object.keys(doc.bindings).length - old.length >= COLLECTION_CAPS.bindings) return
+      const id = newId<BindingId>()
+      set((s) => {
+        for (const b of old) delete s.doc.bindings[b.id]
+        if (mate !== null)
+          s.doc.bindings[id] = {
+            id,
+            from: { kind: "mateCoordinate", mate },
+            to: { kind: "input", node, port: "position" },
+            scale: 1,
+            offset: 0,
+          }
+        pruneComponents(s.doc)
+      })
+    },
   }
 }

@@ -65,6 +65,12 @@ export function readerFor(
   }
 }
 
+function blockAt(netlist: Netlist, node: string): Block {
+  const block = netlist.blocks.find((b) => b.inst.node === node)
+  if (!block) throw new Error("a block refers to one that is not in the circuit")
+  return block
+}
+
 /** Residuals f(x) and Jacobian J(x), or just the flows each block takes at each port. */
 export function assemble(
   netlist: Netlist,
@@ -88,7 +94,9 @@ export function assemble(
       const k = block.nets[port]
       return k === undefined ? -1 : (netlist.nets[k]?.unknown ?? -1)
     }
-    const col = (v: Var) => ("port" in v ? unknownOf(v.port) : block.firstBranch + v.branch)
+    const first = (of?: string) => (of === undefined ? block : blockAt(netlist, of)).firstBranch
+    const col = (v: Var) =>
+      "port" in v ? unknownOf(v.port) : first("of" in v ? v.of : undefined) + v.branch
     const add = (row: number, value: number, d: readonly (readonly [Var, number])[]) => {
       if (row < 0) return
       f[row] = (f[row] ?? 0) + value
@@ -100,7 +108,7 @@ export function assemble(
     }
     const s: Stamper = {
       e: r.e,
-      x: r.x,
+      x: (branch, of) => x[first(of) + branch] ?? 0,
       flow: (port, value, d) => {
         out.portFlow?.(block, port, value)
         add(unknownOf(port), value, d)

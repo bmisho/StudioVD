@@ -287,7 +287,8 @@ rate $k = G\,d^4/(8\,D^3\,n)$ (wire diameter $d$, mean coil diameter $D$, active
 - **3D ↔ sim coupling (confirmed):** 3D → sim carries *measurements* (joint angle/position,
   mass, gravity torque, part-contact state, distance along an anchor axis, light reaching a
   sensor); sim → 3D carries *visuals only* (LED glow, tint, force arrows, a ghost of a servo's
-  commanded pose). The simulation never moves parts.
+  commanded pose). The simulation never moves parts, except in test mode with the power on
+  (Phase 24): there it drives the joints that blocks stand for.
 - **Two port classes:**
   - *Conserved (acausal) domains*: an across ("effort") and a through ("flow") variable.
     Connected ports share effort; flows sum to zero at each net (Kirchhoff).
@@ -317,7 +318,7 @@ rate $k = G\,d^4/(8\,D^3\,n)$ (wire diameter $d$, mean coil diameter $D$, active
 - **Position-holding actuators** (servos, steppers, geared motors) are torque-limited holds: if
   the load torque is within the holding/stall torque the axis holds and the solver reports the
   current drawn; otherwise it reports "stalled/back-driven". The commanded angle drives a 3D
-  ghost only (D3).
+  ghost only (D3); with the power on (Phase 24) the servo turns to it.
 - **Numerics:** SPICE-style junction-voltage limiting for diodes/LEDs. Fitting one datasheet
   point with ideality $n=2$ gives saturation currents from about $3\times10^{-19}$ A (red,
   2.0 V at 20 mA) down to $3\times10^{-29}$ A (blue/white, 3.2 V at 20 mA), and Newton steps
@@ -531,7 +532,7 @@ version change is offered as Replace.
 |---|---|---|
 | D1 | Target OSes | **Windows + Linux.** macOS not targeted (code stays portable, but untested) |
 | D2 | Simulation fidelity | **Steady state** for v1; an opt-in Time run from Phase 17 (owner, 2026-12-05) |
-| D3 | 3D ↔ sim semantics | **Measurements in, visuals out**; sim never moves parts |
+| D3 | 3D ↔ sim semantics | **Measurements in, visuals out**; sim never moves parts, except joints tied to a block in test mode with the power on (Phase 24) |
 | D4 | Default mouse mapping | **SolidWorks-style** default (assumed from "yes" to the first option); other presets selectable |
 | D5 | Project extension / app ID | **`.stvd`**, `com.studiovd.desktop` |
 | D6 | Common-component library | **Required**, download-only model packs (§4) |
@@ -1896,4 +1897,33 @@ a tenth warmer (18.3 K). Not built: heating up over time, chip temperatures insi
 from cables. Sources are in `core/thermal`. The pedal example's blocks are linked to their
 components. No scene.json change.
 
-- [ ] ⛔ 23.7 **User approval**
+- [x] 23.7 **User approval** (2026-12-28, merged as PR 12)
+
+---
+
+## Phase 24: Motors move the parts (0.3)
+
+The other half of the loop: press Power On and the circuit drives the mechanism, which loads the
+circuit back. This narrows D3: only in test mode, only with the power on, only joints tied to a
+block. Design mode, plain test mode and every check stay as they were.
+
+- [x] 24.1 Blocks "Hinge in 3D" and "Slide in 3D": what is on their axis moves the mate chosen in
+      their Properties.
+- [x] 24.2 The coupling: each physics step the circuit is solved against how the joints will
+      answer (`core/physics/constrainedMobility.ts`, `features/physics/power.ts`), with loops and
+      gears; gravity on every part a joint holds.
+- [x] 24.3 Power On in the toolbar; results, visuals and live readings follow the run, and edits to
+      the circuit take effect while it runs.
+- [x] 24.4 Servos turn to their pulse at a speed they are rated for, up to their stall torque.
+- [x] 24.5 Example "Servos move an arm": a board's program, two servos, two hinges.
+- [x] 24.6 Tests: headless rigs against known answers, E2E; lint, types, unit, E2E, build.
+As built: the solve runs on the main thread, before every step (0.7 ms a step with the physics for
+the example), because the two need each other's answer within the step. All joints of a powered run
+are impulse joints: Rapier's multibody links never rest against a contact under a steady torque
+(measured 0.02 rad of shaking); the price is a gap of up to 0.1 mm at a loaded hinge. Damping is
+0.5 /s instead of 10 /s, an assumption standing for bearings and air. The cost of a step grows
+with the cube of the moving bodies in a driven mechanism: 0.4 ms at 4, 7.7 ms at 24, 47 ms at 48
+(then the run is slower than real time). Not built: steppers
+turning step by step (they hold), rotor inertia, friction in joints. No scene.json change.
+
+- [ ] ⛔ 24.7 **User approval**

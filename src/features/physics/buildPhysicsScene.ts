@@ -97,12 +97,17 @@ function jointData(
  * two differently rotated bodies would snap into alignment on the first step (measured: a
  * 42-48° jump). With identity bodies, world axis = local axis on both sides, for any design
  * pose. A part's pose is then body pose ∘ its place in the body (see partPose).
+ *
+ * `powered` (Phase 24): every joint is an impulse joint. A multibody link that a steady torque
+ * holds against a contact never rests (measured: 0.02 rad of shaking 5 mm off the face, at any
+ * torque and any of Rapier's settings); on an impulse joint it lies still at the face.
  */
 export function buildPhysicsScene(
   rapier: RapierApi,
   world: World,
   model: PhysicsModel,
-  geometry: ColliderGeometry = NO_GEOMETRY
+  geometry: ColliderGeometry = NO_GEOMETRY,
+  { powered = false } = {}
 ): PhysicsScene {
   const bodies = new Map<PartId, PhysicsBody>()
   const byId = new Map<PartId, PhysicsBody>()
@@ -128,12 +133,11 @@ export function buildPhysicsScene(
   const origin = new Map(model.bodies.map((b) => [b.id, b.positionMm]))
   const at = (id: PartId): Vec3 => origin.get(id) ?? [0, 0, 0]
 
+  const separate = (j: PhysicsJointModel) => powered || usesRapierStop(j)
   // Hinges Rapier stops itself stay out of the tree: only an impulse joint can carry limits.
   const forest = splitJointTree(
     model.bodies.map((b) => ({ id: b.id, grounded: b.grounded })),
-    model.joints
-      .filter((j) => !usesRapierStop(j))
-      .map((j) => ({ joint: j, a: j.bodyA, b: j.bodyB }))
+    model.joints.filter((j) => !separate(j)).map((j) => ({ joint: j, a: j.bodyA, b: j.bodyB }))
   )
   const joints = new Map<string, PhysicsJoint>()
   const track = (j: PhysicsJointModel, impulse?: ImpulseJoint) => {
@@ -153,7 +157,7 @@ export function buildPhysicsScene(
     world.createMultibodyJoint(data, a, b, true).setContactsEnabled(joint.contactsEnabled)
     track(joint)
   }
-  for (const joint of [...forest.loops, ...model.joints.filter(usesRapierStop)]) {
+  for (const joint of [...forest.loops, ...model.joints.filter(separate)]) {
     const [a, b] = [byId.get(joint.bodyA)?.body, byId.get(joint.bodyB)?.body]
     if (!a || !b) continue
     const data = jointData(rapier, joint, at(joint.bodyA), at(joint.bodyB), true)

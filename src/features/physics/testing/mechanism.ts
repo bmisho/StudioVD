@@ -11,6 +11,7 @@ import {
   type Coupling,
   type CouplingId,
   type Mate,
+  type MateId,
   type MateType,
   type Part,
   type PartId,
@@ -22,6 +23,7 @@ import { ignoreInterference, scanInterference } from "../interference"
 import { readJoint } from "../jointState"
 import type { ColliderGeometry } from "../partColliders"
 import { configureWorld, TIME_STEP_S } from "../physicsConfig"
+import { createPower, type Drive, type Power } from "../power"
 import { beforePhysicsStep, beginDrag, grabPoint, type Drag } from "../physicsStep"
 
 export interface BoxOptions {
@@ -78,16 +80,21 @@ export function mechanism() {
       return c
     },
     /** The world, built now from the document. */
-    sim(rapier: RapierApi & Pick<typeof Rapier, "EventQueue">, geometry?: ColliderGeometry) {
+    sim(
+      rapier: RapierApi & Pick<typeof Rapier, "EventQueue">,
+      geometry?: ColliderGeometry,
+      options = {}
+    ) {
       const world = new rapier.World({ x: 0, y: 0, z: 0 })
       configureWorld(world)
       const model = physicsModelFromDocument(doc)
-      const scene = buildPhysicsScene(rapier, world, model, geometry)
+      const scene = buildPhysicsScene(rapier, world, model, geometry, options)
       const interferences = scanInterference(scene)
       const hooks = ignoreInterference(scene, interferences)
       // Rapier's JS step uses the hooks only with an event queue (as the app's <Physics>).
       const events = new rapier.EventQueue(false)
       let drag: Drag | null = null
+      let power: Power | null = null
       const jointOf = (m: Mate) => {
         const j = scene.joints.find((x) => x.model.mateId === m.id)
         if (!j) throw new Error("no such joint")
@@ -106,6 +113,10 @@ export function mechanism() {
         moveTo(targetMm: Vec3) {
           if (drag) drag.targetMm = targetMm
         },
+        /** Power on (Phase 24), with the document's gravity; `drive` replaces the circuit. */
+        power(driven: Record<string, MateId>, drive: Drive) {
+          power = createPower(scene, driven, doc.simulation.gravity, drive)
+        },
         release() {
           drag = null
         },
@@ -113,7 +124,7 @@ export function mechanism() {
         /** Steps `n` times, reading every joint each step (as the app does). */
         step(n = 1, each?: (i: number) => void) {
           for (let i = 0; i < n; i++) {
-            beforePhysicsStep(scene, drag)
+            beforePhysicsStep(scene, drag, { power })
             world.step(events, hooks)
             for (const j of scene.joints) readJoint(j)
             each?.(i)

@@ -42,6 +42,8 @@ export function simulate(doc: Doc, previous: Previous = {}): SimResult {
   for (const b of netlist.blocks) {
     b.inst.clock = previous.clock
     b.inst.stalled = previous.stalled === true
+    b.inst.live = injected.joints !== undefined
+    b.inst.joint = injected.joints?.[b.inst.node]
     b.behaviour.begin?.(b.inst)
   }
   const settings = {

@@ -108,6 +108,16 @@ part's collision shape (hull, convex pieces, box, exact mesh for grounded parts,
 its Properties. Mate readouts show the live angle or travel. **Apply Pose** keeps the pose you
 tested as one undo step; leaving test mode otherwise restores the design pose.
 
+**Power On** (the lightning button) lets the circuit move the mechanism. Add a **Hinge in 3D** or
+**Slide in 3D** block to the schematic, wire a motor's or servo's shaft to its axis and both
+frames to a ground, and choose the mate in the block's Properties. With the power on, motors and
+servos turn their joints, gravity pulls on every part a joint holds, and what the parts weigh or
+run into comes back as torque and current in the Results. You can still drag parts, and change
+the circuit while it runs. A servo starts from the design pose as the middle of its travel, goes
+to the angle its pulse asks for and is pulled away when the load is more than its stall torque.
+Stepper motors hold their place but do not step yet; joints have no friction of their own, and a
+motor's rotor weighs nothing. Help › Examples › **Servos move an arm** shows it.
+
 **Check motion** (Properties of a revolute or prismatic mate) takes that joint, and what gears,
 belts, racks and screws move with it, through a range in steps. It compares the parts' real
 meshes and lists what hits what, from where and how deep, how far the joint moves freely, and

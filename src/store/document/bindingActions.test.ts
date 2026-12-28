@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { createTestRig } from "@/core/scene/testRig"
+import { checkIntegrity } from "@/core/schema"
+import { drivenJoints } from "@/core/sim/live"
 import { createDocumentStore } from "./documentStore"
 
 // Binding actions (PLAN 13.1): each one undo entry, refused when the rules say no, gone with
@@ -21,6 +23,27 @@ function setup() {
 }
 
 describe("binding actions", () => {
+  it("ties a joint block to a mate of its kind, one at a time, in one undo entry", () => {
+    const { store, s, hinge } = setup()
+    const turn = s().addBlock("mechanical.joint@1", { x: 0, y: 300 })
+    const slide = s().addBlock("mechanical.slide@1", { x: 0, y: 600 })
+    if (!turn || !slide) throw new Error("blocks")
+    s().setBlockJoint(slide, hinge) // a hinge is no slide
+    expect(drivenJoints(s().doc)).toEqual({})
+    const before = store.temporal.getState().pastStates.length
+    s().setBlockJoint(turn, hinge)
+    s().setBlockJoint(turn, hinge) // again: replaced, not doubled
+    expect(store.temporal.getState().pastStates.length).toBe(before + 2)
+    expect(Object.keys(s().doc.bindings)).toHaveLength(1)
+    expect(drivenJoints(s().doc)).toEqual({ [turn]: hinge })
+    expect(checkIntegrity(s().doc)).toEqual([])
+    s().setBlockJoint(turn, null)
+    expect(s().doc.bindings).toEqual({})
+    s().setBlockJoint(turn, hinge)
+    s().deleteMates([hinge])
+    expect(s().doc.bindings).toEqual({})
+  })
+
   it("binds a hinge to a parameter and an LED to a glow, one undo entry each", () => {
     const { store, s, hinge, pot, led, leaf } = setup()
     const before = store.temporal.getState().pastStates.length

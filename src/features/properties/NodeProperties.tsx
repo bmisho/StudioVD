@@ -7,6 +7,7 @@ import { useChipMakerStore } from "@/store/session/chipMakerStore"
 import { useSessionStore } from "@/store/session/sessionStore"
 import { NameField } from "./NameField"
 import { BindingsSection } from "./BindingsSection"
+import { BlockJoint } from "./BlockJoint"
 import { FloodDrainSizing } from "./FloodDrainSizing"
 import { NodeLink } from "./NodeLink"
 import { NodeParam } from "./NodeParam"
@@ -52,6 +53,7 @@ export function NodeProperties({ id }: { id: NodeId }) {
           </Button>
         )}
       </div>
+      <BlockJoint node={id} />
       {params.length > 0 && (
         <section aria-label="Parameters" className="flex flex-col gap-2">
           <h3 className="text-xs font-medium text-muted-foreground">Parameters</h3>

@@ -1,6 +1,7 @@
 import { Physics } from "@react-three/rapier"
 import { Suspense, useEffect, useMemo } from "react"
 import { physicsModelFromDocument } from "@/core/physics/physicsModel"
+import { drivenJoints } from "@/core/sim/live"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { useSessionStore } from "@/store/session/sessionStore"
 import {
@@ -31,6 +32,9 @@ export function PhysicsLayer() {
   const mates = useDocumentStore((s) => s.doc.mates)
   const couplings = useDocumentStore((s) => s.doc.couplings)
   const connectors = useDocumentStore((s) => s.doc.connectors)
+  // Power on: another joint driven, or the power switched, is another run (Phase 24).
+  const drive = useSessionStore((s) => s.powered)
+  const driven = useDocumentStore((s) => (drive ? JSON.stringify(drivenJoints(s.doc)) : ""))
   const model = useMemo(
     () =>
       stableModel(
@@ -55,7 +59,7 @@ export function PhysicsLayer() {
   return (
     <Suspense fallback={null}>
       <Physics
-        key={`${testRun}:${runIdOf(model)}`}
+        key={`${testRun}:${runIdOf(model)}:${driven}`}
         gravity={[0, 0, 0]}
         timeStep={TIME_STEP_S}
         lengthUnit={LENGTH_UNIT}
@@ -68,7 +72,7 @@ export function PhysicsLayer() {
         paused
       >
         <PhysicsStepper />
-        <PhysicsScene model={model} />
+        <PhysicsScene model={model} powered={drive} />
       </Physics>
     </Suspense>
   )

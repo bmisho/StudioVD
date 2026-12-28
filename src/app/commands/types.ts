@@ -59,6 +59,7 @@ export type CommandId =
   | "tool.cable"
   | "tool.mateApply"
   | "test.toggle"
+  | "test.power"
   | "test.reset"
   | "test.applyPose"
   | "dev.insertTestRig"

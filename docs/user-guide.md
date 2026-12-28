@@ -115,9 +115,21 @@ cables that become too short, bend too tightly or get pinched on the way. Click 
 the slider to see that position: moving parts are drawn see-through, colliding ones red with a
 dot where they meet. **Use the free range as limits** sets the mate's limits. Overlaps under
 0.1 mm are ignored. Joined parts that are modelled in each other (a shaft in a solid housing) are
-not checked against each other, and it says so. A joint in a closed loop, such as a four-bar
-linkage, cannot be checked this way; use test mode. It looks at positions, so something thinner
+not checked against each other, and it says so. A joint in a closed loop, such as a crank in
+a four-bar linkage or a slider-crank, takes the other joints of the loop with it; where the
+linkage goes no further, the range ends there and the result says so. A loop that can move in more
+than one way (five bars and five hinges) is refused, because one joint does not decide where it
+goes. The check looks at positions, so something thinner
 than a step can be missed: use a smaller step.
+
+**Print check** (Properties of a part) says whether the part can be printed on your printer:
+whether it fits the build volume, turned on the bed if it has to be; which faces hang and need
+support; where walls are thinner than the minimum; and what each round hole suits (letting a
+screw through, tapping, a heat-set insert). Set your printer's size once: it is kept on this
+computer. **Way up** is by default the one of six that needs least support, and an arrow in the 3D
+view shows it. Amber faces need support, red ones are too thin or are holes too small to print;
+they show through the part faintly. The limits are rules of thumb from published guides, named under
+the result; type your own minimum wall if you know better. The part is never changed.
 
 ## The library
 

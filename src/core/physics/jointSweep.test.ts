@@ -94,16 +94,17 @@ describe("joint sweep (PLAN 20.1)", () => {
   })
 
   it("refuses what it cannot sweep, with the reason", () => {
+    // Three hinges in a triangle, here a flat one, hold each other.
     const loop = model(chain.bodies, [...chain.joints, joint("g", "b", [30, 0, 0])])
-    expect(jointSweep(loop, "ga" as MateId)).toEqual({ ok: false, reason: "loop" })
+    expect(jointSweep(loop, "ga" as MateId)).toEqual({ ok: false, reason: "locked" })
     const twoGrounds = model([body("g", true), body("h", true)], [joint("g", "h", [0, 0, 0])])
     expect(jointSweep(twoGrounds, "gh" as MateId)).toEqual({ ok: false, reason: "grounded" })
-    // A loop closed through a second grounded body is one too.
+    // So do two hinges to the ground, though to two bodies of it.
     const bridge = model(
       [body("g", true), body("h", true), body("a")],
       [joint("g", "a", [0, 0, 0]), joint("h", "a", [5, 0, 0])]
     )
-    expect(jointSweep(bridge, "ga" as MateId)).toEqual({ ok: false, reason: "loop" })
+    expect(jointSweep(bridge, "ga" as MateId)).toEqual({ ok: false, reason: "locked" })
     expect(jointSweep(chain, "none" as MateId)).toEqual({ ok: false, reason: "notAJoint" })
   })
 

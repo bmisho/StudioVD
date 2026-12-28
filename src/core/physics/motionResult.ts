@@ -20,7 +20,7 @@ export interface MotionSample {
   q: number
   clashes: Clash[]
   cables: CableTrouble[]
-  /** Coupled joints past their limits. */
+  /** Coupled and linked joints past their limits. */
   overLimits: MateId[]
 }
 
@@ -35,6 +35,8 @@ export interface MotionResult {
   fits: Clash[]
   /** Where nothing collides, around the design pose; its ends are the range's or a clash's. */
   free: { min: number; max: number; hitsMin: boolean; hitsMax: boolean }
+  /** Where a linkage goes no further, short of the range asked for; null where it does not stop. */
+  ends: { min: number | null; max: number | null }
   /** Moving parts, in the order the ghosts are drawn. */
   moving: PartId[]
 }

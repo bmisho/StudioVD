@@ -142,4 +142,28 @@ describe("motion check (PLAN 20.2)", () => {
     const short = r.samples.map((s) => s.cables.some((c) => c.issue.kind === "short"))
     expect([short[0], short.at(-1)]).toEqual([false, true])
   })
+
+  it("takes a four-bar linkage along, and says where it goes no further (PLAN 21.1)", () => {
+    const m = mechanism()
+    const base = m.box("Base", [60, 2, 2], [35, -40, 0], { grounded: true })
+    const crank = m.box("Crank", [2, 10, 2], [0, 10, 0])
+    const coupler = m.box("Coupler", [30, 2, 2], [30, 20, 6])
+    const rocker = m.box("Rocker", [2, 10, 2], [60, 10, 0])
+    const pin = (a: Part, b: Part, x: number, y: number) => {
+      const spot = (p: Part) => m.anchor(p, [x, y, 0], [0, 0, 1], [1, 0, 0])
+      return m.mate(spot(a), spot(b), "revolute")
+    }
+    const drive = pin(base, crank, 0, 0)
+    pin(crank, coupler, 0, 20)
+    pin(coupler, rocker, 60, 20)
+    pin(base, rocker, 60, 0)
+    // In the way of the coupler only, which swings on a circle of 20 mm.
+    m.box("Post", [1, 1, 20], [30, 5, 0], { grounded: true })
+    const r = check(m, drive, { from: -2, to: 2, step: 0.1 })
+    expect(new Set(r.moving)).toEqual(new Set([crank.id, coupler.id, rocker.id]))
+    expect(r.ends).toEqual({ min: null, max: null })
+    // Its underside, 2 mm below the pins, comes down to the post's top at 6: 20·cos q = 8.
+    expect(r.free.max).toBeCloseTo(Math.acos(8 / 20), 1)
+    expect(r.free.min).toBeCloseTo(-Math.acos(8 / 20), 1)
+  })
 })

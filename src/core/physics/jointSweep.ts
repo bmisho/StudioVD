@@ -1,14 +1,16 @@
 import { compose, IDENTITY_RIGID, type Rigid } from "@/core/math/rigid"
-import { rotate, scale, sub } from "@/core/math/vec3"
-import type { MateId, PartId, Vec3 } from "@/core/schema"
-import type { PhysicsJointModel, PhysicsModel } from "./modelTypes"
+import type { MateId, PartId } from "@/core/schema"
+import { GROUND, linkageOf, linkMotion, measured } from "./linkage"
+import { loopSolver } from "./loopSolver"
+import type { PhysicsModel } from "./modelTypes"
 
 /** Why a joint cannot be swept. */
 export type SweepRefusal =
   | "notAJoint" // fixed, spherical, suppressed, hidden parts, or both ends on one body
   | "grounded" // both ends stand on the ground: nothing moves
-  | "loop" // its ends are also joined another way, so its other joints must move too
-  | "coupledLoop" // the same, for a joint a gear, belt or screw moves with it
+  | "coupledLoop" // a joint a gear, belt or screw moves closes a loop with others it moves
+  | "locked" // its loop leaves it no way to move
+  | "loose" // its loop has more ways to move than this joint decides
 
 export interface JointSweep {
   mateId: MateId
@@ -18,21 +20,16 @@ export interface JointSweep {
   limits: { min: number; max: number } | null
   /** The joints a coupling moves with it. */
   coupled: MateId[]
+  /** The joints that have to follow because they share a loop with it (PLAN 21.1). */
+  following: MateId[]
   /** Bodies that move at all, by id. */
   moving: ReadonlySet<PartId>
+  /** `q`, or as far towards it as a linkage goes from the design pose. */
+  reach: (q: number) => number
   /** Each moving body's world motion from the design pose with the joint at coordinate `q`. */
   motion: (q: number) => Map<PartId, Rigid>
-  /** Coupled joints that `q` takes past their own limits. */
+  /** Other joints that `q` takes past their own limits. */
   overLimits: (q: number) => MateId[]
-}
-
-/** The world motion of a joint's B side by `delta`, its A side still. */
-function jointMotion(j: PhysicsJointModel, delta: number): Rigid {
-  if (j.type === "prismatic") return { q: IDENTITY_RIGID.q, t: scale(j.axis, delta) }
-  const s = Math.sin(delta / 2)
-  const q: Rigid["q"] = [j.axis[0] * s, j.axis[1] * s, j.axis[2] * s, Math.cos(delta / 2)]
-  const t: Vec3 = sub(j.pointMm, rotate(q, j.pointMm)) // about the hinge's own point
-  return { q, t }
 }
 
 /** How far each driven joint moves per unit of `mateId`, through the couplings. */
@@ -58,11 +55,10 @@ function gearing(model: PhysicsModel, mateId: MateId): Map<MateId, number> {
 }
 
 /**
- * A joint taken through its travel (PLAN 20.1), by forward kinematics from the design pose:
- * the joint and those coupled to it move, every other joint stays as it is, and what is mated
- * to a moving body goes with it. Bodies on the ground stay; a mechanism that floats stands on
- * the body of the mate's anchor A. Closed loops are refused: their other joints would have to
- * be solved for.
+ * A joint taken through its travel (PLAN 20.1, 21.1), by kinematics from the design pose: the
+ * joint and those coupled to it are set, joints that share a loop with them are solved for, every
+ * other joint stays as it is, and what is mated to a moving body goes with it. Bodies on the
+ * ground stay; a mechanism that floats stands on the body of the mate's anchor A.
  */
 export function jointSweep(
   model: PhysicsModel,
@@ -71,65 +67,38 @@ export function jointSweep(
   const joint = model.joints.find((j) => j.mateId === mateId)
   if (!joint || joint.type === "spherical") return { ok: false, reason: "notAJoint" }
   const { type } = joint
-  const grounded = new Set(model.bodies.filter((b) => b.grounded).map((b) => b.id))
-  if (grounded.has(joint.bodyA) && grounded.has(joint.bodyB))
-    return { ok: false, reason: "grounded" }
-
-  const links = new Map<PartId, PhysicsJointModel[]>()
-  for (const j of model.joints)
-    for (const id of [j.bodyA, j.bodyB]) links.set(id, [...(links.get(id) ?? []), j])
-
-  /** Bodies in reach of `starts`, with the joint each was reached through, nearest first. */
-  const walk = (starts: Iterable<PartId>, without?: MateId) => {
-    const via = new Map<PartId, PhysicsJointModel | null>()
-    for (const s of starts) via.set(s, null)
-    const queue = [...via.keys()]
-    for (let i = 0; i < queue.length; i++) {
-      const at = queue[i] ?? joint.bodyA
-      for (const j of links.get(at) ?? []) {
-        if (j.mateId === without) continue
-        const far = j.bodyA === at ? j.bodyB : j.bodyA
-        if (via.has(far)) continue
-        via.set(far, j)
-        queue.push(far)
-      }
-    }
-    return via
-  }
-  /** Whether a joint's ends are joined without it (all ground is one body). */
-  const closesLoop = (j: PhysicsJointModel) => {
-    const from = walk([j.bodyA], j.mateId)
-    if (from.has(j.bodyB)) return true
-    const to = walk([j.bodyB], j.mateId)
-    return [...grounded].some((g) => from.has(g)) && [...grounded].some((g) => to.has(g))
-  }
   const rates = gearing(model, mateId)
-  if (closesLoop(joint)) return { ok: false, reason: "loop" }
-  const driven = model.joints.filter((j) => rates.has(j.mateId))
-  if (driven.some((j) => j !== joint && closesLoop(j))) return { ok: false, reason: "coupledLoop" }
+  const coupledIds = model.couplings.flatMap((c) => [c.mateA, c.mateB])
+  const linkage = linkageOf(model, [...rates.keys(), ...coupledIds], joint.bodyA)
+  const { links, closing, node } = linkage
+  if (node(joint.bodyA) === node(joint.bodyB)) return { ok: false, reason: "grounded" }
+  const inTree = new Set(links.map((l) => l.joint.mateId))
+  if ([...rates.keys()].some((id) => model.joints.some((j) => j.mateId === id) && !inTree.has(id)))
+    return { ok: false, reason: "coupledLoop" }
 
-  // The tree every motion is carried along: from the ground, then whatever floats.
-  const tree = walk(grounded)
-  for (const j of driven)
-    if (!tree.has(j.bodyA))
-      for (const [id, through] of walk([j.bodyA])) if (!tree.has(id)) tree.set(id, through)
+  const found = loopSolver(model, linkage, rates, type === "revolute")
+  if (!found.ok) return { ok: false, reason: found.reason }
+  const { solver } = found
 
   const motion = (q: number) => {
-    const out = new Map<PartId, Rigid>()
-    for (const [id, j] of tree) {
-      if (!j) continue
-      const near = j.bodyA === id ? j.bodyB : j.bodyA
-      const rate = rates.get(j.mateId)
-      const carried = out.get(near)
-      if (rate === undefined) {
-        if (carried) out.set(id, carried)
-        continue
-      }
-      const delta = (q - joint.zero) * rate * (j.bodyB === id ? 1 : -1)
-      out.set(id, compose(carried ?? IDENTITY_RIGID, jointMotion(j, delta)))
+    const x = solver.at(q - joint.zero)
+    const out = new Map<string, Rigid>()
+    for (const l of links) {
+      const carried = out.get(l.parent)
+      const own = x.get(l.joint.mateId)
+      if (own) out.set(l.child, compose(carried ?? IDENTITY_RIGID, linkMotion(l, own)))
+      else if (carried) out.set(l.child, carried)
     }
-    return out
+    return out as Map<PartId, Rigid>
   }
+  const watched = [...links.map((l) => l.joint), ...closing].filter(
+    (j) => j.limits && j !== joint && (rates.has(j.mateId) || solver.follows.has(j.mateId))
+  )
+  const moving = new Set<string>()
+  for (const l of links)
+    if (moving.has(l.parent) || rates.has(l.joint.mateId) || solver.follows.has(l.joint.mateId))
+      moving.add(l.child)
+  moving.delete(GROUND)
   return {
     ok: true,
     sweep: {
@@ -138,15 +107,24 @@ export function jointSweep(
       zero: joint.zero,
       limits: joint.limits ? { ...joint.limits } : null,
       coupled: [...rates.keys()].filter((id) => id !== mateId),
-      moving: new Set(motion(joint.zero + 1).keys()),
+      following: [...solver.follows],
+      moving: moving as Set<PartId>,
+      reach: (q) => joint.zero + solver.reach(q - joint.zero),
       motion,
-      overLimits: (q) =>
-        driven.flatMap((j) => {
-          if (j === joint || !j.limits) return []
-          const at = j.zero + (q - joint.zero) * (rates.get(j.mateId) ?? 0)
-          const slack = 1e-9 * Math.max(1, Math.abs(at))
-          return at < j.limits.min - slack || at > j.limits.max + slack ? [j.mateId] : []
-        }),
+      overLimits: (q) => {
+        if (watched.length === 0) return []
+        const x = solver.at(q - joint.zero)
+        const bodies = motion(q)
+        const of = (id: PartId) => bodies.get(id) ?? IDENTITY_RIGID
+        return watched.flatMap((j) => {
+          const own = x.get(j.mateId)?.[0]
+          const at = own === undefined ? measured(j, of(j.bodyA), of(j.bodyB)) : j.zero + own
+          const slack = 1e-6 * Math.max(1, Math.abs(at))
+          return j.limits && (at < j.limits.min - slack || at > j.limits.max + slack)
+            ? [j.mateId]
+            : []
+        })
+      },
     },
   }
 }

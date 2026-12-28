@@ -9,6 +9,8 @@ export const SCENE_TOKEN_VARS = {
   suggest: "--success",
   /** Parts that collide in a motion check (PLAN 20.4). */
   clash: "--destructive",
+  /** Faces that need support when printed (PLAN 21.6). */
+  support: "--warning",
   edge: "--edge-3d",
   gridMinor: "--grid-minor",
   gridMajor: "--grid-major",

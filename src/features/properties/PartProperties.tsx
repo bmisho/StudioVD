@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 import type { PartId } from "@/core/schema"
 import { PartMaterialSection } from "@/features/materials/PartMaterialSection"
+import { PrintCheck } from "@/features/print/PrintCheck"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { AnchorList } from "./AnchorList"
 import { NameField } from "./NameField"
@@ -62,6 +63,9 @@ export function PartProperties({ id }: { id: PartId }) {
       </div>
       <div className="mt-3">
         <PartBomSection id={id} />
+      </div>
+      <div className="mt-3">
+        <PrintCheck id={id} />
       </div>
       <h4 className="mt-3 text-xs font-semibold">Placement</h4>
       <PropertyField label="Position (mm)" value={triple(part.pose.positionMm)} />

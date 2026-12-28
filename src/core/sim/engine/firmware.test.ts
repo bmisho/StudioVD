@@ -121,6 +121,17 @@ describe("a board running its compiled program", () => {
     expect(run(b, 0.1).samples.at(-1)?.state[board]?.modes).toBeDefined()
   })
 
+  it("warns when a time run's step is too long for a program", () => {
+    const b = schematic()
+    uno(b)
+    const codes = (dt: number) =>
+      run(b, 0.5, dt)
+        .samples.at(-1)
+        ?.diagnostics.map((d) => d.code)
+    expect(codes(0.5)).toEqual(["program-step"])
+    expect(codes(0.02)).toEqual([])
+  })
+
   it("does nothing in a steady solve, and says when it will", () => {
     const b = schematic()
     const board = uno(b)

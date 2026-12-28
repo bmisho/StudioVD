@@ -20,6 +20,8 @@ const VIH = 0.6
 const MAX_AMPS = 0.04
 /** An Uno's brown-out level: below it the chip is held in reset, V. */
 const BROWN_OUT = 2.7
+/** A Time run step longer than this is slower than a servo's frames or a button's press, s. */
+const COARSE_S = 0.02
 /** What the regulator on VIN needs above its 5 V, about. */
 const DROPOUT = 1.2
 
@@ -145,7 +147,17 @@ export function firmwareBehaviour(def: BlockDef, firmware: Firmware): Behaviour 
             message: `${c.label} runs ${firmware.name} in a Time run or with the power on; until then its pins do nothing.`,
           },
         ]
-      return terminals.flatMap(({ port, digital }) => {
+      const coarse =
+        c.clock.dt > COARSE_S
+          ? [
+              {
+                code: "program-step",
+                severity: "warning" as const,
+                message: `${c.label}'s program sees the circuit only every ${Number(c.clock.dt.toPrecision(3))} s: choose a Time run step of 0.01 s or less.`,
+              },
+            ]
+          : []
+      const overloaded = terminals.flatMap(({ port, digital }) => {
         const amps = Math.abs(r.flow(port.key))
         return modeOf(c, digital) === "o" && amps > MAX_AMPS * (1 + 1e-9)
           ? [
@@ -157,6 +169,7 @@ export function firmwareBehaviour(def: BlockDef, firmware: Firmware): Behaviour 
             ]
           : []
       })
+      return [...coarse, ...overloaded]
     },
   }
 }

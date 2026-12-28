@@ -124,7 +124,8 @@ choose **Load .hex…** in Properties. Switch on the **Pins in the circuit** tha
 resistors or LEDs are wired to: those then behave as the program sets them, inputs with or without
 their pull-up and outputs that give up to 40 mA. The other pins give a signal, a pulse for a servo or
 a duty for a motor driver. The program runs in a **Time run** and with the **Power On**, never in the
-steady results, and **Serial monitor** shows what it sends. A board with nothing on 5V or VIN runs as
+steady results, and **Serial monitor** shows what it sends. Set the Time run to a step of 0.01 s and a
+length of seconds rather than minutes: a minute of the board takes about half a minute to work out. A board with nothing on 5V or VIN runs as
 if from its USB plug; one whose supply falls below 2.7 V resets. Tones, interrupts, timers and EEPROM
 work; an I²C or SPI module does not answer, and nothing can be typed into the
 serial port. The program sees the circuit once per step (8 ms with the power on), so anything quicker,

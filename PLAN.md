@@ -1851,7 +1851,7 @@ belt drives inside its own loop is still refused. Walls are measured straight in
 points; faces more than 30° from parallel are an edge, not a wall. Limits: University of Zurich
 (FDM) and Formlabs (SLA); holes: TR Fastenings, Accu, QIDI. No scene.json change.
 
-- [ ] ⛔ 21.8 **User approval**
+- [x] 21.8 **User approval** (2026-12-28, merged as PR 10)
 
 ## Phase 22: Can it be put together? (0.3)
 

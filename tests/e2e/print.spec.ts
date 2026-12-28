@@ -17,6 +17,19 @@ test("a part checked for printing: fit, support, walls and holes, coloured in 3D
   await page.getByRole("menuitem", { name: "Hinge dims an LED" }).press("Enter")
   const base = tree(page).getByRole("treeitem", { name: /^Base/ })
   await expect(base.first()).toBeVisible({ timeout: 30_000 })
+  // A check started before the mesh loads only says so ("Its mesh has not loaded yet"): on a
+  // slow CI runner the tree showed Base before its mesh was in (2026-12-28).
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const v = window.__STUDIOVD_VIEWPORT__
+          const all = v?.parts() ?? []
+          return all.length > 0 && all.every((p) => v?.partMesh(p.id)?.loaded === true)
+        }),
+      { timeout: 30_000 }
+    )
+    .toBe(true)
   await base.first().click()
   const panel = properties(page)
   await panel.getByRole("button", { name: "Print check" }).click()

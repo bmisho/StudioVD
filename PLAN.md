@@ -1953,7 +1953,7 @@ interrupts were tried with a compiled sketch (not kept: LGPL). Not built: I²C a
 into the serial port, steppers stepping from STEP pulses, ESP32 and Pico (no emulator of this kind
 exists for them). scene.json v4, still unreleased, gains the optional `firmware`.
 
-- [ ] ⛔ 25.7 **User approval**
+- [x] 25.7 **User approval** (2026-12-28, merged as PR 15)
 
 ---
 

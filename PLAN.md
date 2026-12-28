@@ -1926,7 +1926,7 @@ with the cube of the moving bodies in a driven mechanism: 0.4 ms at 4, 7.7 ms at
 (then the run is slower than real time). Not built: steppers
 turning step by step (they hold), rotor inertia, friction in joints. No scene.json change.
 
-- [ ] ⛔ 24.7 **User approval**
+- [x] 24.7 **User approval** (2026-12-28, merged as PR 14)
 
 ---
 

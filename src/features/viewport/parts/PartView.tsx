@@ -4,6 +4,7 @@ import type { GeometryAsset, Part } from "@/core/schema"
 import { useSessionStore, type SelectionItem } from "@/store/session/sessionStore"
 import { AnchorPreview } from "@/features/assembly/AnchorPreview"
 import { PartAnchors } from "@/features/assembly/PartAnchors"
+import { PartPrintMarks } from "@/features/print/PartPrintMarks"
 import { PartHighlight, type HighlightState } from "../highlight/PartHighlight"
 import { PartSimLook } from "../simLook/PartSimLook"
 import { PartSimMarks } from "../simLook/PartSimMarks"
@@ -66,6 +67,7 @@ export const PartView = memo(function PartView({ part, asset, selected, glyphs }
       <PartSimLook partId={part.id} geometry={geometry} />
       <PartSimMarks partId={part.id} geometry={geometry} />
       <PartWater partId={part.id} geometry={geometry} />
+      <PartPrintMarks partId={part.id} />
       <PartAnchors ids={glyphs} />
       <AnchorPreview partId={part.id} />
     </group>

@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { create } from "zustand"
 import type { NavigationPresetId } from "@/core/navigation/mousePresets"
+import type { PrinterSize } from "@/core/print/bedFit"
 
 // Per-machine app preferences (CLAUDE.md §4, kind 4): not in scene.json, not undoable.
 // Stored in the webview's localStorage; every access is guarded and falls back to defaults.
@@ -14,6 +15,13 @@ const PRESETS = [
   "blender",
 ] as const satisfies readonly NavigationPresetId[]
 
+/** One side of a printer's build volume, mm. */
+const side = z.number().min(10).max(10_000)
+const PrinterSchema = z.object({ widthMm: side, depthMm: side, heightMm: side }).strict()
+
+/** A common desktop size, until the user sets their own (PLAN 21.3). */
+export const DEFAULT_PRINTER: PrinterSize = { widthMm: 220, depthMm: 220, heightMm: 250 }
+
 const PreferencesSchema = z
   .object({
     navigationPreset: z.enum(PRESETS),
@@ -21,6 +29,8 @@ const PreferencesSchema = z
     zoomSpeed: z.number().min(0.1).max(5),
     // 0.2.1: files saved before it lack the key; they keep their other choices.
     showSelectionAnchors: z.boolean().default(false),
+    // 0.3: as above.
+    printer: PrinterSchema.default(DEFAULT_PRINTER),
   })
   .strict()
 
@@ -31,12 +41,14 @@ export const DEFAULT_PREFERENCES: Preferences = {
   zoomToCursor: true,
   zoomSpeed: 1,
   showSelectionAnchors: false,
+  printer: DEFAULT_PRINTER,
 }
 
 export interface PreferencesState extends Preferences {
   setNavigationPreset: (id: NavigationPresetId) => void
   setZoomToCursor: (on: boolean) => void
   setShowSelectionAnchors: (on: boolean) => void
+  setPrinter: (size: PrinterSize) => void
 }
 
 type StorageLike = Pick<Storage, "getItem" | "setItem">
@@ -64,14 +76,18 @@ export function createPreferencesStore(storage: StorageLike | null) {
   return create<PreferencesState>()((set, get) => {
     const update = (patch: Partial<Preferences>) => {
       set(patch)
-      const { navigationPreset, zoomToCursor, zoomSpeed, showSelectionAnchors } = get()
-      save(storage, { navigationPreset, zoomToCursor, zoomSpeed, showSelectionAnchors })
+      const { navigationPreset, zoomToCursor, zoomSpeed, showSelectionAnchors, printer } = get()
+      save(storage, { navigationPreset, zoomToCursor, zoomSpeed, showSelectionAnchors, printer })
     }
     return {
       ...load(storage),
       setNavigationPreset: (navigationPreset) => update({ navigationPreset }),
       setZoomToCursor: (zoomToCursor) => update({ zoomToCursor }),
       setShowSelectionAnchors: (showSelectionAnchors) => update({ showSelectionAnchors }),
+      setPrinter: (printer) => {
+        const parsed = PrinterSchema.safeParse(printer)
+        if (parsed.success) update({ printer: parsed.data })
+      },
     }
   })
 }

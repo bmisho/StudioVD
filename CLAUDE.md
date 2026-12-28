@@ -52,6 +52,7 @@ src/
                   settings (Phase 14)
     export/       GLB/STL export of the assembly or selection
     motion/       Joint sweep: mesh clashes, cables on the way, ghosts (Phase 20)
+    print/        Print check: thin walls, findings, coloured faces (Phase 21)
     simulation/   Solver scheduling (worker), results popover
     bindings/     Binding editor, sampler at the drawn poses, live watch, 3D visual store
     examples/     Help › Examples, built from generated parts
@@ -64,6 +65,7 @@ src/
     geometry/     Asset preparation, GLB codec (v1/v2 slots), faces, feature edges, snap features
     sim/          Block models registry, connection rules, expression language; netlist
                   compiler, MNA solver, signal propagation (no three.js at all)
+    print/        Print limits and screw holes (sourced), overhangs, bed fit, holes
     schematic/    Block layout, built-in symbols, domain looks, SVG export (pure)
     bindings/     Binding sampler, light formula, box contact, visuals from results (pure)
     generators/   Parametric standard parts: <id>/v<major>.ts (pure, runs in a worker)
@@ -130,7 +132,7 @@ Four kinds of state. Do not mix them.
    every step; the viewport hover is a tiny observable (`hoverStore.ts`), not Zustand.
 4. **Preferences** (per machine, not per project; Zustand persisted to the webview's
    localStorage, zod-validated, every access guarded): mouse navigation preset, zoom
-   settings. Never in `scene.json`, never undoable.
+   settings, printer size. Never in `scene.json`, never undoable.
 
 Further rules:
 - Subscribe with narrow selectors (`useStore(s => s.parts[id])`, `useShallow` for objects).
@@ -282,14 +284,19 @@ Further rules:
   limits): a model with a new rating is listed there. A limit of 0 is not set, never a guess. A
   parameter added to a model reaches old projects through `paramDefsOf`, not a migration.
 - Motion and cable checks (Phase 20): `core/physics/jointSweep.ts` is forward kinematics on the
-  physics model, with closed loops solved by Newton along the branch
-  they were built on (`linkage.ts`, `loopSolver.ts`; locked or loose loops are refused); `features/motion` checks real meshes by BVH (`solid.ts`,
-  `meshOverlap.ts`) in generators that `motionService.ts` runs a few ms at a time and can cancel.
+  physics model, with closed loops solved by Newton along the branch they were built on
+  (`linkage.ts`, `loopSolver.ts`; locked or loose loops are refused); `features/motion` checks
+  real meshes by BVH (`solid.ts`, `meshOverlap.ts`) in generators that `motionService.ts` runs a few ms at a time and can cancel.
   Results are session state naming the document they came from (`motionStore`); any change to
   what was checked hides them. Ghosts only: a check never moves a part. Bends are judged on
   `easedCable` (can the wire lie there at its cut length?), never on the drawn centreline, whose
   slack has kinks a wire would not. A cable's `wires` are resistors in the solve
   (`engine/wires.ts`, given by `solverDocument`), never an edge parameter.
+- Print checks (Phase 21): `core/print` holds the sourced limits (`printLimits.ts`, `screwHoles.ts`:
+  each value names its page), overhangs, bed fit and round holes; `features/print/thinWalls.ts`
+  measures walls by BVH rays. `printService.ts` runs them in slices like the motion check. The
+  result names the asset checked, never the document; its triangles are in `printMarks.ts`, not in
+  the store. The printer's size is a preference.
 - Bindings (Phase 13): 3D → solver goes through `core/bindings/sample.ts` at the poses drawn
   now (part objects in test mode); the solver's results come back as `simVisualStore` entries
   that each part's overlays read (glow, tint, arrows, labels, ghosts: overlays like the

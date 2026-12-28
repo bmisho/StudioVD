@@ -122,6 +122,15 @@ than one way (five bars and five hinges) is refused, because one joint does not 
 goes. The check looks at positions, so something thinner
 than a step can be missed: use a smaller step.
 
+**Print check** (Properties of a part) says whether the part can be printed on your printer:
+whether it fits the build volume, turned on the bed if it has to be; which faces hang and need
+support; where walls are thinner than the minimum; and what each round hole suits (letting a
+screw through, tapping, a heat-set insert). Set your printer's size once: it is kept on this
+computer. **Way up** is by default the one of six that needs least support, and an arrow in the 3D
+view shows it. Amber faces need support, red ones are too thin or are holes too small to print;
+they show through the part faintly. The limits are rules of thumb from published guides, named under
+the result; type your own minimum wall if you know better. The part is never changed.
+
 ## The library
 
 The Library tab lists:

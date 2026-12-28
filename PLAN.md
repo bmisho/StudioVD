@@ -1834,13 +1834,19 @@ an assembly. The owner approved going on without a stop per phase on 2026-12-28.
       solved for, on the branch the linkage was assembled on; the end of a linkage's travel is
       found and reported; a loop that is locked, or that one joint does not decide, is refused
       with the reason.
-- [ ] 21.2 Overhangs: the faces that need support for a build direction, their area, and the
+- [x] 21.2 Overhangs: the faces that need support for a build direction, their area, and the
       direction of the six that needs least.
-- [ ] 21.3 Printer fit: does the part fit the printer's build volume in that direction, turned on
+- [x] 21.3 Printer fit: does the part fit the printer's build volume in that direction, turned on
       the bed if need be. The printer's size is a preference of this computer.
-- [ ] 21.4 Thin walls: where the wall is thinner than a sourced minimum or the user's own.
-- [ ] 21.5 Holes: each hole's diameter and what it suits (screw clearance, tapping, heat-set
+- [x] 21.4 Thin walls: where the wall is thinner than a sourced minimum or the user's own.
+- [x] 21.5 Holes: each hole's diameter and what it suits (screw clearance, tapping, heat-set
       insert) from sourced sizes, and holes too small to print.
-- [ ] 21.6 Print check in a part's Properties, the troubled faces coloured in 3D.
-- [ ] 21.7 Tests: known answers for each, E2E; lint, types, unit, E2E, build.
+- [x] 21.6 Print check in a part's Properties, the troubled faces coloured in 3D.
+- [x] 21.7 Tests: known answers for each, E2E; lint, types, unit, E2E, build.
+As built: loops are closed to 1e-10 of the linkage's size, or 5e-6 where axes fitted to a mesh are
+not quite parallel; a loop that gives less than 0.01 rad counts as locked. A joint that a gear or
+belt drives inside its own loop is still refused. Walls are measured straight in from about 20 000
+points; faces more than 30° from parallel are an edge, not a wall. Limits: University of Zurich
+(FDM) and Formlabs (SLA); holes: TR Fastenings, Accu, QIDI. No scene.json change.
+
 - [ ] ⛔ 21.8 **User approval**

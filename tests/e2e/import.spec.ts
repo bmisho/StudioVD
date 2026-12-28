@@ -111,10 +111,14 @@ test.describe("import", () => {
   })
 
   test("exports the assembly as GLB and a selected part as STL", async ({ page }) => {
+    // The same STEP + STL import as above, then two exports: a CI runner once spent the whole
+    // 60 s before the STL menu item could be clicked (2026-12-28).
+    test.setTimeout(90_000)
     await waitForViewport(page)
     const dialog = await importVia(page, [fixtureFile("cube.step"), fixtureFile("bracket.stl")])
     await dialog.getByRole("button", { name: "Import" }).click()
-    await expect(page.getByText("Imported 2 parts from 2 files")).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByText("Imported 2 parts from 2 files")).toBeVisible({ timeout: 45_000 })
+    await expect(dialog).toBeHidden()
     const [cube] = await parts(page)
     await expect.poll(async () => (await partMesh(page, cube?.id ?? ""))?.loaded).toBe(true)
 

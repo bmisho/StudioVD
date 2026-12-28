@@ -1784,23 +1784,31 @@ From the same specification: "does it move without hitting anything, and do the 
 it". Kinematic, at chosen positions; test mode (Phase 10) stays the way to feel a mechanism.
 Approved by the owner on 2026-12-28.
 
-- [ ] 20.1 Joint sweep (core): a hinge or slider taken through a range by forward kinematics on
+- [x] 20.1 Joint sweep (core): a hinge or slider taken through a range by forward kinematics on
       the physics model's bodies, with what is mated to it and the joints coupled to it (gears,
       belts, racks, screws). A joint in a closed loop is refused, with the reason.
-- [ ] 20.2 Collisions on the real meshes, not the test-mode shapes: per position, each pair that
+- [x] 20.2 Collisions on the real meshes, not the test-mode shapes: per position, each pair that
       overlaps, how deep and where; overlaps already there at the design pose are listed apart.
       Never blocks the window; can be cancelled.
-- [ ] 20.3 Properties of a mate › Check motion: range and step, the free range around the design
+- [x] 20.3 Properties of a mate › Check motion: range and step, the free range around the design
       pose (refined between steps), what hits what and where, "Use as limits".
-- [ ] 20.4 In 3D: a fan of ghosts over the range, a slider through the positions, colliding parts
+- [x] 20.4 In 3D: a fan of ghosts over the range, a slider through the positions, colliding parts
       in red and the contact point marked. The parts themselves never move.
-- [ ] 20.5 Bend radius: the tightest bend of the cable as drawn against a sourced minimum
-      (multiples of its diameter) or the user's own.
-- [ ] 20.6 A cable that carries schematic wires: its gauge and length give a resistance that the
+- [x] 20.5 Bend radius: whether the cable can lie where it is without bending tighter than a
+      sourced minimum (multiples of its diameter) or the user's own, and a length that fits.
+- [x] 20.6 A cable that carries schematic wires: its gauge and length give a resistance that the
       solver uses, so voltage drop and loss are part of the answer; its current is checked
       against a sourced rating or the user's own.
-- [ ] 20.7 Pinch: a cable with no room between parts, at the design pose and through a joint
+- [x] 20.7 Pinch: a cable with no room between parts, at the design pose and through a joint
       sweep, together with cables that become too short or bend too tightly on the way.
-- [ ] 20.8 Tests: known answers for each, E2E for a sweep and a wired cable; lint, types, unit,
+- [x] 20.8 Tests: known answers for each, E2E for a sweep and a wired cable; lint, types, unit,
       E2E, build. New fields are optional in scene.json v4 (still unreleased).
+As built: the first bend check measured the drawn centreline and flagged all 16 cables of the
+guitar pedal for kinks in how slack is drawn, so bends are judged on an eased line with the cut
+length, leads, waypoints and parts held (matches the shortest curvature-bound paths by hand). By
+that measure the pedal's cables, cut at route + 5 %, really are too short for 2 × diameter; the
+example is unchanged. Joined parts modelled in each other (the footswitch's plunger) are left out
+and named. Tolerance 0.1 mm. Ampacity is for free air at 30 °C, a guide only. Positions are
+checked, not the space between them. No scene.json version change (v4 is unreleased).
+
 - [ ] ⛔ 20.9 **User approval**

@@ -32,8 +32,8 @@ interface Placed {
  * A joint taken through its range (PLAN 20.2, 20.7): at each position every pair of parts that
  * moved against each other is checked mesh against mesh, and every cable that hangs on a moving
  * part or runs past one is laid again. A joint's own two parts are checked too, whatever its
- * contacts setting (that is for test mode, whose shapes are coarser); parts that collide with
- * nothing are left out. Yields its progress (0 to 1) often enough to be spread over frames.
+ * contacts setting (that is for test mode, whose shapes are coarser), unless they are modelled in
+ * each other; parts that collide with nothing are left out. Yields its progress (0 to 1) often enough to be spread over frames.
  */
 export function* motionCheck(input: MotionInput): Generator<number, MotionResult> {
   const { doc, model, sweep, toleranceMm } = input
@@ -47,6 +47,8 @@ export function* motionCheck(input: MotionInput): Generator<number, MotionResult
     })
   )
   const solids = new Map<string, Solid>(placed.map((p) => [p.id, p.solid]))
+  /** Pairs left out: joined, and modelled in each other. */
+  const fits = new Set<string>()
   let done = 0
   /** Runs a check to its end, passing on the progress wherever it pauses. */
   function* through<T>(work: Generator<undefined, T>): Generator<number, T> {
@@ -76,6 +78,7 @@ export function* motionCheck(input: MotionInput): Generator<number, MotionResult
         if (a.body === b.body || !(sweep.moving.has(a.body) || sweep.moving.has(b.body))) continue
         if (q !== sweep.zero && sameMotion(a.motion, b.motion)) continue
         if (!a.box.intersectsBox(b.box)) continue
+        if (fits.has(pairKey(a.id, b.id))) continue
         const allowed = toleranceMm + (before.get(pairKey(a.id, b.id)) ?? 0)
         const overlap = yield* through(meshOverlap(a.solid, a.world, b.solid, b.world, allowed))
         if (overlap) found.push({ a: a.id, b: b.id, ...overlap })
@@ -84,9 +87,14 @@ export function* motionCheck(input: MotionInput): Generator<number, MotionResult
     return found.sort((x, y) => y.depthMm - x.depthMm)
   }
 
-  const none = new Map<string, number>()
+  const placedClashes = yield* clashesAt(sweep.zero, new Map())
+  const bodyOf = new Map(placed.map((p) => [p.id, p.body]))
+  const joined = new Set(model.joints.map((j) => pairKey(j.bodyA, j.bodyB)))
+  const isFit = (c: Clash) => joined.has(pairKey(bodyOf.get(c.a) ?? c.a, bodyOf.get(c.b) ?? c.b))
+  const inFits = placedClashes.filter(isFit)
+  for (const c of inFits) fits.add(pairKey(c.a, c.b))
   const before = {
-    clashes: yield* clashesAt(sweep.zero, none),
+    clashes: placedClashes.filter((c) => !isFit(c)),
     cables: yield* through(cablesAt(input, solids, sweep.zero)),
   }
   const depths = new Map(before.clashes.map((c) => [pairKey(c.a, c.b), c.depthMm]))
@@ -132,6 +140,7 @@ export function* motionCheck(input: MotionInput): Generator<number, MotionResult
   return {
     samples,
     before,
+    fits: inFits,
     free: { min: low.q, max: high.q, hitsMin: low.hits, hitsMax: high.hits },
     moving: model.bodies.flatMap((b) =>
       sweep.moving.has(b.id) ? b.parts.map((p) => p.partId) : []

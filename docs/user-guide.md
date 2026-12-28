@@ -87,8 +87,18 @@ its cables**.
 - **File › Export › Cable Cut List (.csv)** lists every cable: name, colour, diameter, wires,
   length, waypoints, and a note for one that is too short.
 
-Cables are drawn, not simulated: they pass through parts (waypoints are how you steer them)
-and never move a part.
+- **Bends**: says when a cable cannot lie where it is without bending tighter than its smallest
+  inside radius (2 × its diameter, 3 × for a pair, from NASA's workmanship guide, or your own).
+  It counts the cut length, the straight ends, the waypoints and the parts in the way, not the
+  kinks of the drawing. **Set a length that fits** lengthens it until it can. A cable with no
+  room between parts is marked as pinched.
+- **Carries**: pick the schematic wire each conductor is. Its gauge and length are then a real
+  resistance in the simulation, so you see the voltage and power it loses, and a warning in
+  Results when it carries more than its rating. The built-in ratings are for one wire in free
+  air at 30 °C; set your own for a closed box. A supply and its return are two wires.
+
+Cables are drawn, not simulated: they are kept out of the parts where they can be (waypoints are
+how you steer them) and never move a part.
 
 ## Testing the mechanism
 
@@ -97,6 +107,17 @@ follows its joints; parts that overlap at the start are listed and ignore each o
 part's collision shape (hull, convex pieces, box, exact mesh for grounded parts, none) is in
 its Properties. Mate readouts show the live angle or travel. **Apply Pose** keeps the pose you
 tested as one undo step; leaving test mode otherwise restores the design pose.
+
+**Check motion** (Properties of a revolute or prismatic mate) takes that joint, and what gears,
+belts, racks and screws move with it, through a range in steps. It compares the parts' real
+meshes and lists what hits what, from where and how deep, how far the joint moves freely, and
+cables that become too short, bend too tightly or get pinched on the way. Click a finding or move
+the slider to see that position: moving parts are drawn see-through, colliding ones red with a
+dot where they meet. **Use the free range as limits** sets the mate's limits. Overlaps under
+0.1 mm are ignored. Joined parts that are modelled in each other (a shaft in a solid housing) are
+not checked against each other, and it says so. A joint in a closed loop, such as a four-bar
+linkage, cannot be checked this way; use test mode. It looks at positions, so something thinner
+than a step can be missed: use a smaller step.
 
 ## The library
 

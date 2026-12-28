@@ -76,14 +76,26 @@ describe("motion check (PLAN 20.2)", () => {
     expect(r.pauses).toBeGreaterThan(r.samples.length)
   })
 
-  it("does not count an overlap that was there before, until it grows", () => {
+  it("leaves out joined parts modelled in each other, and says so", () => {
     const { m, mate, rail, block } = slide()
     m.doc.parts[rail.id] = { ...rail, pose: { ...rail.pose, positionMm: [0, -5.5, 0] } } // 0.5 mm in
     const r = check(m, mate, { from: -10, to: 10, step: 5 })
-    expect(r.before.clashes).toHaveLength(1)
-    expect(r.before.clashes[0]?.depthMm).toBeCloseTo(0.5, 6)
+    expect(r.before.clashes).toEqual([])
+    expect(r.fits).toHaveLength(1)
+    expect(r.fits[0]?.depthMm).toBeCloseTo(0.5, 6)
     expect(r.samples.every((s) => s.clashes.length === 0)).toBe(true)
     expect(r.moving).toEqual([block.id])
+  })
+
+  it("counts any other overlap that was there before only once it grows", () => {
+    const { m, mate, wall } = slide()
+    m.doc.parts[wall.id] = { ...wall, pose: { ...wall.pose, positionMm: [5.5, 0, 0] } } // 0.5 mm in
+    const r = check(m, mate, { from: -2, to: 2, step: 0.25 })
+    expect(r.fits).toEqual([])
+    expect(r.before.clashes[0]?.depthMm).toBeCloseTo(0.5, 6)
+    expect(r.free).toMatchObject({ min: -2, hitsMin: false, hitsMax: true })
+    expect(r.free.max).toBeGreaterThan(0.09)
+    expect(r.free.max).toBeLessThan(0.11)
   })
 
   it("checks a hinge's own two parts, contacts off or not", () => {

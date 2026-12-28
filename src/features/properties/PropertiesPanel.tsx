@@ -69,8 +69,9 @@ export function PropertiesPanel() {
     )
   }
 
+  // Radix lays its content out as a table, which grows with a long line instead of cutting it.
   return (
-    <ScrollArea className="h-full">
+    <ScrollArea className="h-full [&>[data-slot=scroll-area-viewport]>div]:block!">
       {/* Inspector values are selectable so they can be copied into bug reports. */}
       <div
         ref={body}

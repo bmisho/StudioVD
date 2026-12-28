@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { Mesh } from "three"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import type { Mate, MateId, SceneDocument } from "@/core/schema"
+import type { Mate, MateId } from "@/core/schema"
 import { mechanism } from "@/features/physics/testing/mechanism"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { useMotionStore } from "@/store/session/motionStore"
@@ -28,7 +28,7 @@ function setup(limits?: Mate["limits"]) {
     "prismatic",
     limits ? { limits } : {}
   )
-  useDocumentStore.setState({ doc: m.doc as SceneDocument })
+  useDocumentStore.setState({ doc: m.doc })
   return { id: mate.id, block }
 }
 

@@ -28,6 +28,11 @@ export interface MotionResult {
   samples: MotionSample[]
   /** What was already so at the design pose, and so is not counted in the samples. */
   before: Pick<MotionSample, "clashes" | "cables">
+  /**
+   * Parts of two joined bodies already in each other there: a shaft drawn in a solid housing.
+   * Their overlap is how they are modelled, so they are not checked against each other.
+   */
+  fits: Clash[]
   /** Where nothing collides, around the design pose; its ends are the range's or a clash's. */
   free: { min: number; max: number; hitsMin: boolean; hitsMax: boolean }
   /** Moving parts, in the order the ghosts are drawn. */

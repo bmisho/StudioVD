@@ -51,6 +51,7 @@ src/
     library/      Library tab, insertion drag, credits dialog; online/ catalog, packs, network
                   settings (Phase 14)
     export/       GLB/STL export of the assembly or selection
+    motion/       Joint sweep: mesh clashes, cables on the way, ghosts (Phase 20)
     simulation/   Solver scheduling (worker), results popover
     bindings/     Binding editor, sampler at the drawn poses, live watch, 3D visual store
     examples/     Help › Examples, built from generated parts
@@ -275,6 +276,14 @@ Further rules:
   live in `engine/limits.ts` (supply pins with a minimum; "near" is the same check with tightened
   limits): a model with a new rating is listed there. A limit of 0 is not set, never a guess. A
   parameter added to a model reaches old projects through `paramDefsOf`, not a migration.
+- Motion and cable checks (Phase 20): `core/physics/jointSweep.ts` is forward kinematics on the
+  physics model (closed loops refused); `features/motion` checks real meshes by BVH (`solid.ts`,
+  `meshOverlap.ts`) in generators that `motionService.ts` runs a few ms at a time and can cancel.
+  Results are session state naming the document they came from (`motionStore`); any change to
+  what was checked hides them. Ghosts only: a check never moves a part. Bends are judged on
+  `easedCable` (can the wire lie there at its cut length?), never on the drawn centreline, whose
+  slack has kinks a wire would not. A cable's `wires` are resistors in the solve
+  (`engine/wires.ts`, given by `solverDocument`), never an edge parameter.
 - Bindings (Phase 13): 3D → solver goes through `core/bindings/sample.ts` at the poses drawn
   now (part objects in test mode); the solver's results come back as `simVisualStore` entries
   that each part's overlays read (glow, tint, arrows, labels, ghosts: overlays like the

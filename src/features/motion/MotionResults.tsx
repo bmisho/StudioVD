@@ -83,6 +83,12 @@ export function MotionResults({ run, mate }: { run: MotionRun; mate: SweepableMa
           .
         </p>
       )}
+      {result.fits.length > 0 && (
+        <p className="text-muted-foreground">
+          Modelled in each other where they are joined, so not checked against each other:{" "}
+          {result.fits.map((c) => `${part(c.a)} and ${part(c.b)}`).join("; ")}.
+        </p>
+      )}
       {before.cables.length > 0 && (
         <p className="text-muted-foreground">
           Already so as placed:{" "}

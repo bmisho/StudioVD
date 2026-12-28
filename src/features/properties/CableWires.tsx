@@ -78,7 +78,7 @@ export function CableWires({ cable: c }: { cable: Cable }) {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="auto" className="text-xs">
-              {fitted} AWG (by size)
+              Auto ({fitted})
             </SelectItem>
             {WIRE_GAUGES.map((g) => (
               <SelectItem key={g.awg} value={String(g.awg)} className="text-xs">

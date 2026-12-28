@@ -1,3 +1,4 @@
+import { HeatSection } from "@/features/heat/HeatSection"
 import { OrderSection } from "@/features/order/OrderSection"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { PropertyField } from "./PropertyField"
@@ -20,6 +21,9 @@ export function ProjectProperties() {
       </div>
       <div className="mt-2">
         <OrderSection />
+      </div>
+      <div className="mt-2">
+        <HeatSection />
       </div>
     </div>
   )

@@ -1875,4 +1875,25 @@ mate, the way with less in it, and the result lists them. Not built: turning a p
 snapping, cables, and an order of the user's own. Imported screws are not recognised as screws, so
 they get a place in the order but no tool check. No scene.json change.
 
-- [ ] ⛔ 22.7 **User approval**
+- [x] 22.7 **User approval** (2026-12-28, merged as PR 11)
+
+## Phase 23: Does it get too hot? (0.3)
+
+Heat from the circuit, in the parts that hold it: will the motor soften its printed bracket?
+
+- [x] 23.1 The heat of each block: the power that goes in and does not come out again, now and with
+      every motor and servo held still; a battery's from its internal resistance.
+- [x] 23.2 The temperature it settles at in still air: natural convection and radiation from the
+      convex hull of its real mesh, one temperature per component.
+- [x] 23.3 Closed boxes, found by looking out from each component: the air inside and the wall.
+- [x] 23.4 What softens: the component's own plastic, what it is mated to, the box, from sourced
+      temperatures per built-in material; the rest is unknown and not judged.
+- [x] 23.5 "Heat check" in the project's Properties, the parts coloured on a scale with its ends.
+- [x] 23.6 Tests: known answers and a published case, E2E; lint, types, unit, E2E, build.
+As built: heat passed on to neighbours by contact is left out, which errs on the hot side; so do
+bare-metal emissivities. Against Elliott Electric's sealed cabinet (300 W, 16.7 K) the air comes out
+a tenth warmer (18.3 K). Not built: heating up over time, chip temperatures inside a case, fans, heat
+from cables. Sources are in `core/thermal`. The pedal example's blocks are linked to their
+components. No scene.json change.
+
+- [ ] ⛔ 23.7 **User approval**

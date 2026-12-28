@@ -143,6 +143,15 @@ are not recognised. Only straight moves are tried, two at most for each part (ou
 away): turning in, bending, snapping and cables are left to you. Parts modelled in each other,
 such as a bushing in a wall without its hole, go along their mate, and the result lists them.
 
+**Heat check** (Properties with nothing selected) works out how warm each component gets if the
+circuit stays as it is, and with every motor and servo held still. The heat comes from the schematic,
+so a block has to be linked to its part (block Properties, **Part**; library components that bring
+a block already are). The part gets rid of it through its outside in still air; in a closed box, the
+air inside warms up first. It names plastics that would soften: the component's own, what it is
+mated to and the box, for the built-in plastics whose limit is known. Parts are coloured from cool to
+hot. The figures lean to the hot side: heat that flows on into a bracket is not counted. They say
+nothing about a chip inside its case, fans, or how long it takes to get there.
+
 ## The library
 
 The Library tab lists:

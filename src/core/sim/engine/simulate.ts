@@ -10,6 +10,7 @@ import {
   type Clock,
   type Diagnostic,
   type Injected,
+  type Machines,
   type Reader,
   type SignalValue,
 } from "./types"
@@ -28,6 +29,8 @@ export interface Previous {
   injected?: Injected
   /** A time run's step (Phase 17): blocks then advance their state over `dt`. */
   clock?: Clock
+  /** The run's chips (Phase 25): a run hands the same map to each of its steps. */
+  machines?: Machines
   /** The worst case (PLAN 19.4): every motor and servo held still. */
   stalled?: boolean
   /** Also report what comes within this share of a limit, as `near` (PLAN 19.6). */
@@ -41,6 +44,7 @@ export function simulate(doc: Doc, previous: Previous = {}): SimResult {
   const netlist = compileNetlist(doc, previous.state, injected)
   for (const b of netlist.blocks) {
     b.inst.clock = previous.clock
+    b.inst.machines = previous.machines
     b.inst.stalled = previous.stalled === true
     b.inst.live = injected.joints !== undefined
     b.inst.joint = injected.joints?.[b.inst.node]

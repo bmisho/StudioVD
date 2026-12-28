@@ -1,6 +1,6 @@
 import type { SimResult } from "./results"
 import { simulate } from "./simulate"
-import { NOTHING_INJECTED, type Injected } from "./types"
+import { NOTHING_INJECTED, type Injected, type Machines } from "./types"
 
 type Doc = Parameters<typeof simulate>[0]
 
@@ -42,9 +42,10 @@ export function runTime(doc: Doc, options: TimeRunOptions): TimeRun {
   const injected = options.injected ?? NOTHING_INJECTED
   const run: TimeRun = { times: [], samples: [], completed: true }
   let state: SimResult["state"] | undefined
+  const machines: Machines = new Map()
   for (let k = 0; k <= steps; k++) {
     const time = k * dt
-    const result = simulate(doc, { state, injected, clock: { time, dt } })
+    const result = simulate(doc, { state, injected, clock: { time, dt }, machines })
     if (k % every === 0 || k === steps) {
       run.times.push(time)
       run.samples.push(result)

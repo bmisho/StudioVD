@@ -20,13 +20,14 @@ function saturating(s: Stamper, a: string, b: string, current: number, scale: nu
 /**
  * A push-pull stage at duty d, averaged over its switching: v = d·V_high behind R. The high
  * side carries the pin's current for d of the time, the low side for the rest, so what the
- * supply gives is what the load and the resistance take.
+ * supply gives is what the load and the resistance take. `feed` is the pin a fixed `vHigh` is
+ * regulated down from: it gives the high side's current.
  */
-function pushPull(
+export function pushPull(
   s: Stamper,
   key: string,
   gnd: string,
-  pin: { supply?: string | undefined; vHigh: number; rOut: number },
+  pin: { supply?: string | undefined; feed?: string | undefined; vHigh: number; rOut: number },
   d: number
 ) {
   const g = 1 / pin.rOut
@@ -45,9 +46,10 @@ function pushPull(
           [P(supply), -k * g * d],
         ] as const)
   s.flow(key, i, slopes(1))
-  if (supply === undefined) s.flow(gnd, -i, slopes(-1))
+  const from = supply ?? pin.feed
+  if (from === undefined) s.flow(gnd, -i, slopes(-1))
   else {
-    s.flow(supply, -d * i, slopes(-d))
+    s.flow(from, -d * i, slopes(-d))
     s.flow(gnd, (d - 1) * i, slopes(d - 1))
   }
 }

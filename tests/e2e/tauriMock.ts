@@ -17,6 +17,7 @@ export function installTauriMockScript(): void {
   const assets = new Map<string, Uint8Array<ArrayBuffer>>()
   const textures = new Map<string, { ext: string; bytes: Uint8Array<ArrayBuffer> }>()
   let nextTexture: { name: string; base64: string } | null = null
+  let nextFirmware: { name: string; text: string } | null = null
   const urls = new Map<string, string>()
   const exports = new Map<string, { name: string; bytes: Uint8Array }>()
   type Staged = {
@@ -67,6 +68,7 @@ export function installTauriMockScript(): void {
     queueTexture: (file: { name: string; base64: string }) => {
       nextTexture = file
     },
+    queueFirmware: (file: typeof nextFirmware) => void (nextFirmware = file),
     textureIds: () => [...textures.keys()],
     /** The next Install from file picks a pack holding these component.json texts. */
     queuePack: (manifests: { id: string; version: string; manifest: string }[]) => {
@@ -127,6 +129,7 @@ export function installTauriMockScript(): void {
       assets.set(id, bytes.slice())
       return !existed
     },
+    pick_firmware: () => nextFirmware,
     import_texture: async () => {
       const chosen = nextTexture
       nextTexture = null
@@ -313,6 +316,8 @@ export interface E2EBackend {
   assetIds(): string[]
   /** The next Choose Image picks this file (none queued: the dialog is cancelled). */
   queueTexture(file: { name: string; base64: string }): void
+  /** The next Load .hex dialog returns this file. */
+  queueFirmware(file: { name: string; text: string }): void
   textureIds(): string[]
   queuePack(manifests: { id: string; version: string; manifest: string }[]): void
   libraryIds(): string[]

@@ -120,6 +120,7 @@ pub fn run() {
             commands::import::pick_import_files,
             commands::import::read_import_file,
             commands::import::read_import_resource,
+            commands::firmware::pick_firmware,
             commands::assets::import_texture,
             commands::assets::write_asset,
             commands::export::pick_export_path,

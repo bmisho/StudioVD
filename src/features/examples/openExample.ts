@@ -4,6 +4,7 @@ import { requestSchematicFit } from "@/features/schematic/fitRequest"
 import { viewportBridge } from "@/features/viewport/viewportBridge"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { documentHistory } from "@/store/document/history"
+import { arduinoKnob } from "./arduinoKnob"
 import { floodAndDrain } from "./floodAndDrain"
 import { guitarPedal } from "./guitarPedal"
 import { hingeDimmer } from "./hingeDimmer"
@@ -20,6 +21,7 @@ export const EXAMPLES = {
   leverTorque: { name: "Lever torque sets servo current", build: leverTorque },
   lightPath: { name: "Light path blocked by a part", build: lightPath },
   servoArm: { name: "Servos move an arm", build: servoArm },
+  arduinoKnob: { name: "An Arduino program turns a servo", build: arduinoKnob },
   guitarPedal: { name: "Guitar pedal", build: guitarPedal },
   floodAndDrain: { name: "Flood and drain (two Euroboxes)", build: floodAndDrain },
 } as const

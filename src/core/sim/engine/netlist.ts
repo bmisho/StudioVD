@@ -11,6 +11,7 @@ import { CONSERVED_DOMAINS } from "@/core/schema/schematic"
 import { paramDefsOf } from "../models/registry"
 import { effectiveParam } from "../params"
 import { behaviourOf } from "./behaviours"
+import { sentFrom } from "./behaviours/firmware"
 import { groundingDiagnostics } from "./grounding"
 import { wireBlock, type WireRuns } from "./wires"
 import {
@@ -119,7 +120,7 @@ export function compileNetlist(
     if (a !== undefined && b !== undefined && run && domains[a] === "electrical")
       carried.push({ id: e.id, a, b, joins: [...new Set([e.source, e.target])] })
     else if (a !== undefined && b !== undefined) parent[find(parent, a)] = find(parent, b)
-    else drivers.set(portId(e.target, e.targetPort), portId(e.source, e.sourcePort))
+    else drivers.set(portId(e.target, e.targetPort), portId(e.source, sentFrom(doc, e)))
   }
   // Inputs driven from 3D: a value of their own, or another block's output through a gain.
   for (const id of Object.keys(injected.signals)) drivers.set(id, `bind:${id}`)
@@ -196,6 +197,9 @@ export function compileNetlist(
       blocks.push(wireBlock(id, run, { a: na, b: nb }, joins))
   }
   diagnostics.push(...groundingDiagnostics(nets, blocks, media, index))
+  const joined = new Set(nets.flatMap((net, n) => (net.ports.length > 1 ? [n] : [])))
+  for (const { a, b } of carried)
+    for (const i of [a, b]) joined.add(netOf.get(find(parent, i)) ?? -1)
   for (const block of blocks) {
     const fluid: Record<string, Medium> = {}
     for (const [key, n] of Object.entries(block.nets)) {
@@ -203,6 +207,9 @@ export function compileNetlist(
       if (medium) fluid[key] = medium
     }
     block.inst.media = fluid
+    block.inst.wired = new Set(
+      Object.keys(block.nets).filter((k) => joined.has(block.nets[k] ?? -1))
+    )
   }
 
   let unknowns = 0

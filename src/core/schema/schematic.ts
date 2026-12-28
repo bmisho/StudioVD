@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { chipProblems, ChipSchema } from "./chip"
 import { ValueSourceSchema } from "./component/text"
+import { FIRMWARE_MODELS, FirmwareSchema } from "./firmware"
 import { BlockDefIdSchema, ComponentInstanceIdSchema, EdgeIdSchema, NodeIdSchema } from "./ids"
 import { LocalKeySchema, NameSchema } from "./primitives"
 
@@ -109,6 +110,8 @@ export const BlockDefSchema = z
     behaviour: z.string().max(MAX_BEHAVIOUR_CHARS).optional(),
     /** A chip (v4, PLAN 17.8): a black box whose electrical pins have kinds. */
     chip: ChipSchema.optional(),
+    /** An Uno's or Nano's compiled program (v4, PLAN 25.1): it runs instead of `behaviour`. */
+    firmware: FirmwareSchema.optional(),
   })
   .strict()
   .superRefine((d, ctx) => {
@@ -118,6 +121,8 @@ export const BlockDefSchema = z
     else if (d.chip)
       for (const message of chipProblems(d.chip, d.ports))
         ctx.addIssue({ code: "custom", path: ["chip"], message })
+    if (d.firmware && !FIRMWARE_MODELS.has(d.simModel ?? ""))
+      ctx.addIssue({ code: "custom", path: ["firmware"], message: "only an Uno or Nano runs one" })
     d.ports.forEach((p, i) => {
       if (p.reference && (!keys.has(p.reference) || p.reference === p.key))
         ctx.addIssue({

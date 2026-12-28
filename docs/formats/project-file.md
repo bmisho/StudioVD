@@ -65,7 +65,7 @@ definitions and licence texts; 5 000 schematic nodes, 20 000 edges.
 | `anchors` | `{ id, partId, kind: "point"\|"planar"\|"axial", frame, name?, interface?, source }`; `source` says whether it came from a face, a vertex, by hand, or from a component. |
 | `mates` | `{ id, type: "fixed"\|"revolute"\|"prismatic"\|"spherical", anchorA, anchorB, flip, angleOffsetRad, limits?, contactsEnabled, suppressed }`. Revolute limits in radians within a turn, prismatic in mm. |
 | `couplings` | `{ id, kind: "gear"\|"rackPinion"\|"leadScrew", mateA, mateB, ratio }` (gear: speed ratio; the others: mm per radian). |
-| `schematic.blockDefs` | A block type: `simModel` (`<id>@<major>` of a built-in model) or a black box with an expression `behaviour`, its `ports` and `params`, a built-in `symbol`. |
+| `schematic.blockDefs` | A block type: `simModel` (`<id>@<major>` of a built-in model) or a black box with an expression `behaviour`, its `ports` and `params`, a built-in `symbol`. An Arduino Uno or Nano may carry `firmware`: the `name` of the `.hex` it came from and its program memory in base64 (`flash`, at most 32 KB); pins wired as pins are then `electrical` terminals in its `ports`. |
 | `schematic.nodes` | `{ id, blockDefId, position, label, paramValues, componentInstanceId? }` |
 | `schematic.edges` | Wires: `{ id, source, sourcePort, target, targetPort }`. The editor applies the domain rules when wiring; Open checks the ports exist. |
 | `bindings` | 3D → solver and solver → 3D links: `from` (mate coordinate, gravity load, mass, contact, distance, range, light, block output), `to` (parameter, input, glow, tint, arrow, label, ghost), `scale`, `offset`, `min?`, `max?`. |

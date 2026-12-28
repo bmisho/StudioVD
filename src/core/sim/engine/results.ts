@@ -118,7 +118,10 @@ export function results(
     if (p < 0) supplied -= p
     else dissipated += p
   }
-  const signals: Record<string, SignalValue> = Object.fromEntries(values)
+  // A board's pulse widths (`D9#pulse`) show at the inputs they go to, not as outputs.
+  const signals: Record<string, SignalValue> = Object.fromEntries(
+    [...values].filter(([id]) => !id.includes("#"))
+  )
   for (const block of netlist.blocks)
     for (const [key, driver] of Object.entries(block.drivers)) {
       const v = values.get(driver)

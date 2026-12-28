@@ -57,7 +57,8 @@ const SERVO_SETTLE_S = 0.05
 /** Where the pulse sends a servo: 0 is the middle of its travel, where power on finds it. */
 function servoTarget(c: Instance, r: Reader): number | null {
   const pulse = r.input("command")
-  if (pulse === undefined) return null
+  // No pulses, no command: it stays where it is.
+  if (pulse === undefined || asNumber(pulse) <= 0) return null
   const [lo, hi, range] = [num(c, "pulseMin"), num(c, "pulseMax"), num(c, "range")]
   if (hi <= lo) return null
   return (Math.min(1, Math.max(0, (asNumber(pulse) - lo) / (hi - lo))) - 0.5) * range

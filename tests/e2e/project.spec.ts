@@ -104,46 +104,74 @@ test.describe("projects", () => {
     await expect.poll(() => windowClosed(page)).toBe(true)
   })
 
-  test("a damaged file is refused and the open project stays", async ({ page }) => {
-    await page.evaluate(() => {
-      sessionStorage.setItem(
-        "e2e-seed",
-        JSON.stringify({ disk: { "bad.stvd": '{"format":"studiovd","schemaVersion":1}' } })
-      )
-    })
-    await page.reload()
+  test("a prompt reopened while the last one fades out can still be clicked", async ({ page }) => {
+    // Radix portals the overlay and the dialog separately. The overlay's fade (150 ms) ends
+    // before the dialog's (200 ms); reopened in between, the overlay came back after the dialog
+    // in the page and covered it at the same z-index: no button could be clicked (CI, 2026-12-28).
     await newGroup(page)
-    await page.evaluate(() => (window as unknown as E2EWindow).__E2E__.nextOpen("bad.stvd"))
-    await page.keyboard.press("Control+o")
-    await expect(page.getByText("Could not open bad.stvd")).toBeVisible()
-    await expect(page.getByRole("tree", { name: "Scene graph" }).getByText("Group")).toBeVisible()
+    await expect.poll(() => windowDirty(page)).toBe(true)
+    await page.evaluate(() => (window as unknown as E2EWindow).__E2E__.requestClose())
+    const prompt = page.getByRole("alertdialog", { name: "Save changes to Untitled?" })
+    await expect(prompt).toBeVisible()
+    // Widen that 50 ms window so the test hits it every time.
+    await page.addStyleTag({
+      content:
+        '[data-slot="dialog-content"][data-state="closed"] { animation-duration: 1s !important }',
+    })
+    const reopened = page.evaluate(
+      () =>
+        new Promise<boolean>((resolve) => {
+          const overlay = () => document.querySelector('[data-slot="dialog-overlay"]')
+          const content = () => document.querySelector('[data-slot="dialog-content"]')
+          const observer = new MutationObserver(() => {
+            if (content() === null) return resolve(false) // missed the window: both gone
+            if (overlay() !== null) return
+            observer.disconnect()
+            ;(window as unknown as E2EWindow).__E2E__.requestClose()
+            resolve(true)
+          })
+          observer.observe(document.body, { childList: true })
+        })
+    )
+    await prompt.getByRole("button", { name: "Cancel" }).click()
+    expect(await reopened).toBe(true)
+    await expect(prompt).toBeVisible()
+    await prompt.getByRole("button", { name: "Don't Save" }).click({ timeout: 5_000 })
+    await expect.poll(() => windowClosed(page)).toBe(true)
   })
 
-  test("a crashed session's work is offered and restored as unsaved", async ({ page }) => {
-    await page.evaluate((scene) => {
-      sessionStorage.setItem(
-        "e2e-seed",
-        JSON.stringify({ recovery: [{ token: "r0", title: "Robot arm", scene }] })
-      )
-    }, emptyScene("Robot arm"))
-    await page.reload()
-    const dialog = page.getByRole("dialog", { name: "Recover unsaved work" })
-    await expect(dialog.getByText("Robot arm")).toBeVisible()
-    await dialog.getByRole("button", { name: "Restore" }).click()
-    await expect(dialog).toBeHidden()
-    await expect(status(page)).toContainText("Unsaved changes")
+  test.describe(() => {
+    test.use({ seed: { disk: { "bad.stvd": '{"format":"studiovd","schemaVersion":1}' } } })
+    test("a damaged file is refused and the open project stays", async ({ page }) => {
+      await newGroup(page)
+      await page.evaluate(() => (window as unknown as E2EWindow).__E2E__.nextOpen("bad.stvd"))
+      await page.keyboard.press("Control+o")
+      await expect(page.getByText("Could not open bad.stvd")).toBeVisible()
+      await expect(page.getByRole("tree", { name: "Scene graph" }).getByText("Group")).toBeVisible()
+    })
   })
 
-  test("a .stvd from the command line or a second launch opens", async ({ page }) => {
-    await page.evaluate((scene) => {
-      sessionStorage.setItem(
-        "e2e-seed",
-        JSON.stringify({ disk: { "launched.stvd": scene }, launch: "launched.stvd" })
-      )
-    }, emptyScene("Launched"))
-    await page.reload()
-    await expect(page.getByText("Launched")).toBeVisible()
-    await expect(status(page)).toContainText("No changes")
+  test.describe(() => {
+    test.use({
+      seed: { recovery: [{ token: "r0", title: "Robot arm", scene: emptyScene("Robot arm") }] },
+    })
+    test("a crashed session's work is offered and restored as unsaved", async ({ page }) => {
+      const dialog = page.getByRole("dialog", { name: "Recover unsaved work" })
+      await expect(dialog.getByText("Robot arm")).toBeVisible()
+      await dialog.getByRole("button", { name: "Restore" }).click()
+      await expect(dialog).toBeHidden()
+      await expect(status(page)).toContainText("Unsaved changes")
+    })
+  })
+
+  test.describe(() => {
+    test.use({
+      seed: { disk: { "launched.stvd": emptyScene("Launched") }, launch: "launched.stvd" },
+    })
+    test("a .stvd from the command line or a second launch opens", async ({ page }) => {
+      await expect(page.getByText("Launched")).toBeVisible()
+      await expect(status(page)).toContainText("No changes")
+    })
   })
 
   test("unsaved changes are autosaved, and undoing them removes the autosave", async ({ page }) => {

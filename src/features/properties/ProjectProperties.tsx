@@ -1,3 +1,4 @@
+import { OrderSection } from "@/features/order/OrderSection"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { PropertyField } from "./PropertyField"
 import { SimulationSettings } from "./SimulationSettings"
@@ -16,6 +17,9 @@ export function ProjectProperties() {
       <PropertyField label="Parts" value={String(partCount)} />
       <div className="mt-2">
         <SimulationSettings />
+      </div>
+      <div className="mt-2">
+        <OrderSection />
       </div>
     </div>
   )

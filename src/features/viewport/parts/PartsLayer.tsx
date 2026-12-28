@@ -3,10 +3,13 @@ import { partShown } from "@/core/scene/partShown"
 import { linkedToSelectedNodes } from "@/core/scene/linkedSelection"
 import { partsInSelection } from "@/core/scene/partsInSelection"
 import { useAnchorGlyphs } from "@/features/assembly/useAnchorGlyphs"
+import { ExplodedPart } from "@/features/order/ExplodedPart"
+import { usePartPlaces } from "@/features/order/usePartPlaces"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { useSessionStore } from "@/store/session/sessionStore"
 import { PickRoot } from "../picking/PickRoot"
 import { useViewport } from "@/features/viewport/ViewportContext"
+import { useRedrawOnRemoval } from "../renderer/useRedrawOnRemoval"
 import { ConnectorsLayer } from "./ConnectorsLayer"
 import { PartView } from "./PartView"
 
@@ -42,6 +45,19 @@ export function PartsLayer() {
   const mountedIds = useMemo(() => mounted.map(({ part }) => part.id), [mounted])
   const glyphs = useAnchorGlyphs(mountedIds, highlighted)
 
+  const apart = usePartPlaces()
+  useRedrawOnRemoval(apart === null)
+
+  // The exploded view draws every part itself, out of reach of the tools: their own objects,
+  // which stand where the document says, are not mounted meanwhile.
+  if (apart)
+    return (
+      <PickRoot ref={partsRoot}>
+        {apart.map((p) => (
+          <ExplodedPart key={p.id} {...p} />
+        ))}
+      </PickRoot>
+    )
   return (
     <PickRoot ref={partsRoot}>
       {mounted.map(({ part, asset }) => (

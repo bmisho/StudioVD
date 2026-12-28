@@ -4,6 +4,7 @@ import { useDocumentStore } from "@/store/document/documentStore"
 import { DEFAULT_PREFERENCES, usePreferencesStore } from "@/store/preferences/preferencesStore"
 import { endAnchorTarget } from "@/store/session/anchorTargetStore"
 import { clearMotion } from "@/store/session/motionStore"
+import { clearOrder } from "@/store/session/orderStore"
 import { clearPrint } from "@/store/session/printStore"
 import { useChipMakerStore } from "@/store/session/chipMakerStore"
 import { useMassViewStore } from "@/store/session/massViewStore"
@@ -19,6 +20,7 @@ export function resetStores(): void {
   endAnchorTarget()
   clearMotion()
   clearPrint()
+  clearOrder()
   useTimeRunStore.getState().close()
   useChipMakerStore.getState().close()
   useMassViewStore.setState({ showCog: false })

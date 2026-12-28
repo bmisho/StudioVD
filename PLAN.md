@@ -1851,4 +1851,28 @@ belt drives inside its own loop is still refused. Walls are measured straight in
 points; faces more than 30° from parallel are an edge, not a wall. Limits: University of Zurich
 (FDM) and Formlabs (SLA); holes: TR Fastenings, Accu, QIDI. No scene.json change.
 
-- [ ] ⛔ 21.8 **User approval**
+- [x] 21.8 **User approval** (2026-12-28, merged as PR 10)
+
+## Phase 22: Can it be put together? (0.3)
+
+The last question before building: in which order, and does the screwdriver get there.
+
+- [x] 22.1 What goes in in one go: a library component with mates of its own (a potentiometer, a
+      bearing) is one unit, any other visible part its own.
+- [x] 22.2 The order: found by taking the assembly apart by straight moves, real meshes against
+      each other; what only comes out together is an assembly of its own; what cannot come out is
+      named with what holds it.
+- [x] 22.3 Exploded view and a view of each step, with a slider; parts keep their place in the
+      document.
+- [x] 22.4 Room for the tool: the widest straight tool that gets to each library screw, set screw
+      and nut at the moment it goes in, against the width of its head.
+- [x] 22.5 "Order of assembly" in the project's Properties.
+- [x] 22.6 Tests: known answers for each, E2E; lint, types, unit, E2E, build.
+As built: a unit leaves along one line, or two (out of its hole, then away: a jack in a wall); the
+lines tried are those of its mates and the six world directions. Contact closer than 0.1 mm is not
+in the way. Parts modelled in each other (a bushing in a wall without its hole) go along their
+mate, the way with less in it, and the result lists them. Not built: turning a part in, bending or
+snapping, cables, and an order of the user's own. Imported screws are not recognised as screws, so
+they get a place in the order but no tool check. No scene.json change.
+
+- [ ] ⛔ 22.7 **User approval**

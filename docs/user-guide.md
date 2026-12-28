@@ -131,6 +131,18 @@ view shows it. Amber faces need support, red ones are too thin or are holes too 
 they show through the part faintly. The limits are rules of thumb from published guides, named under
 the result; type your own minimum wall if you know better. The part is never changed.
 
+**Order of assembly** (Properties with nothing selected) works out whether the parts can be put
+together, and in which order. It takes the assembly apart on paper, the smallest part that comes
+free first, comparing real meshes, and lists the way back: what to start with, then each part and
+where it comes from. Parts that only come out together are listed as a small assembly to build
+apart; a part that nothing frees is named with what holds it. **Explode** pulls everything apart;
+click a step to see that one alone go in. The parts are not moved: **Back**, or selecting
+anything, shows them where they belong. For each screw, set screw and nut from the library
+it says how wide a straight tool, as long as you set, gets to it when it goes in; imported screws
+are not recognised. Only straight moves are tried, two at most for each part (out of its hole, then
+away): turning in, bending, snapping and cables are left to you. Parts modelled in each other,
+such as a bushing in a wall without its hole, go along their mate, and the result lists them.
+
 ## The library
 
 The Library tab lists:

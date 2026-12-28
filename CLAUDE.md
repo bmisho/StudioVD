@@ -53,6 +53,7 @@ src/
     export/       GLB/STL export of the assembly or selection
     motion/       Joint sweep: mesh clashes, cables on the way, ghosts (Phase 20)
     print/        Print check: thin walls, findings, coloured faces (Phase 21)
+    order/        Order of assembly: removal test on meshes, exploded view, tool room (Phase 22)
     simulation/   Solver scheduling (worker), results popover
     bindings/     Binding editor, sampler at the drawn poses, live watch, 3D visual store
     examples/     Help › Examples, built from generated parts
@@ -60,7 +61,8 @@ src/
   core/           PURE TypeScript. No React, no R3F, no DOM, no Tauri
     math/         Frames, transforms, fitting (three math types allowed)
     physics/      Drag spring, damping, joint tree, physics model from the document (no Rapier)
-    assembly/     Anchor frames and snap candidates (Phase 7); mate math and the assembly graph
+    assembly/     Anchor frames and snap candidates (Phase 7); mate math and the assembly graph;
+                  order/ the order of assembly
     materials/    Built-in presets (with density sources), material -> three params, slot looks
     geometry/     Asset preparation, GLB codec (v1/v2 slots), faces, feature edges, snap features
     sim/          Block models registry, connection rules, expression language; netlist
@@ -297,6 +299,11 @@ Further rules:
   measures walls by BVH rays. `printService.ts` runs them in slices like the motion check. The
   result names the asset checked, never the document; its triangles are in `printMarks.ts`, not in
   the store. The printer's size is a preference.
+- Order of assembly (Phase 22): `core/assembly/order` plans by disassembly from queries
+  (`plan.ts`) that `features/order/removal.ts` answers with rays from surface pieces against BVHs,
+  in slices like the motion check. Session state naming its document (`orderStore`). While parts
+  are shown apart `PartsLayer` mounts `ExplodedPart`s instead of `PartView`s, so no tool, pick or
+  gizmo reaches a part that is not where the document says. Fasteners are known by their generator.
 - Bindings (Phase 13): 3D → solver goes through `core/bindings/sample.ts` at the poses drawn
   now (part objects in test mode); the solver's results come back as `simVisualStore` entries
   that each part's overlays read (glow, tint, arrows, labels, ghosts: overlays like the

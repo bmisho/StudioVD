@@ -13,8 +13,10 @@ import { useCallback, useEffect, useRef, type MouseEvent } from "react"
 import { blockLayout, GRID } from "@/core/schematic/layout"
 import { freeSpot } from "@/core/schematic/placement"
 import type { NodeId, Port } from "@/core/schema"
+import { starterChip } from "@/core/sim/chip/draft"
 import { findModel } from "@/core/sim/models/registry"
 import { useDocumentStore } from "@/store/document/documentStore"
+import { useChipMakerStore } from "@/store/session/chipMakerStore"
 import { useSessionStore } from "@/store/session/sessionStore"
 import { BlockNode } from "./BlockNode"
 import { ConnectionHint } from "./ConnectionHint"
@@ -30,6 +32,8 @@ import { WireEdge } from "./WireEdge"
 
 const NODE_TYPES = { block: BlockNode }
 const EDGE_TYPES = { wire: WireEdge }
+/** A new chip is placed as the chip maker first shows it. */
+const NEW_CHIP_PORTS = starterChip().ports
 const SNAP: [number, number] = [GRID, GRID]
 /** Middle or right drag pans (as in the 3D view); a left drag on empty canvas draws a box. */
 const PAN_BUTTONS = [1, 2]
@@ -134,6 +138,7 @@ export function SchematicCanvas() {
         <Panel position="top-left">
           <SchematicToolbar
             onAddBlock={addBlock}
+            onNewChip={() => useChipMakerStore.getState().open({ at: spotFor(NEW_CHIP_PORTS) })}
             onAddBlackBox={() =>
               placed(useDocumentStore.getState().createBlackBox("Black box", spotFor([])))
             }

@@ -22,6 +22,7 @@ import { applyEntityBatch } from "./applyBatch"
 import { bindingActions, type BindingActions } from "./bindingActions"
 import { slotActions, type SlotActions } from "./slotActions"
 import { schematicActions, type SchematicActions } from "./schematicActions"
+import { chipActions, type ChipActions } from "./chipActions"
 import { blockDefActions, type BlockDefActions } from "./blockDefActions"
 import { mateActions, type MateActions } from "./mateActions"
 import { materialActions, type MaterialActions } from "./materialActions"
@@ -44,7 +45,8 @@ export interface DocumentState
     BindingActions,
     SlotActions,
     SchematicActions,
-    BlockDefActions {
+    BlockDefActions,
+    ChipActions {
   /** The persisted, undoable document (CLAUDE.md §4, kind 1). */
   doc: SceneDocument
   /** Replaces the whole document (open, new). The caller decides whether to clear history. */
@@ -115,6 +117,7 @@ export function createDocumentStore(initial?: SceneDocument) {
         ...slotActions(set, get),
         ...schematicActions(set, get),
         ...blockDefActions(set, get),
+        ...chipActions(set, get),
 
         insertEntities: (batch) => {
           const problems = entityBatchProblems(get().doc, batch)

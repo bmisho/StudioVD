@@ -21,7 +21,7 @@ const LEVELS: readonly (readonly BinaryOp[])[] = [
  * Parses black-box behaviour (PLAN 11.5): `name = expression` statements, one per line (or
  * `;`), `#` comments. Refuses, with the line and column, anything over the limits (source
  * length, tree size, nesting), unknown functions, reserved names (`__proto__`...) and any
- * syntax it does not know: there is no member access, no strings and no way to call code.
+ * syntax it does not know. `prev(name, start)` reads a remembered value (PLAN 17.8). There is no member access, no strings and no way to call code.
  */
 export function parseProgram(source: string): Program {
   if (source.length > EXPR_LIMITS.maxChars)
@@ -29,6 +29,7 @@ export function parseProgram(source: string): Program {
   const tokens = tokenize(source)
   let at = 0
   let nodes = 0
+  const remembered = new Set<string>()
   const peek = (): Token => tokens[at] ?? { kind: "end", text: "", line: 1, column: 1 }
   const next = (): Token => tokens[at++] ?? peek()
   const fail = (message: string, t: Token = peek()): never => {
@@ -97,6 +98,8 @@ export function parseProgram(source: string): Program {
     checkName(t)
     if (peek().text !== "(")
       return node({ kind: "name", name: t.text, line: t.line, column: t.column })
+    if (t.text === "prev") return previous(t, depth)
+    if (t.text === "rises" || t.text === "falls") return edge(t)
     const fn = FUNCTIONS.get(t.text)
     if (!fn) fail(`"${t.text}" is not a function (${[...FUNCTIONS.keys()].join(", ")})`, t)
     next()
@@ -109,6 +112,40 @@ export function parseProgram(source: string): Program {
     if (args.length < lo || args.length > hi)
       fail(`${t.text} takes ${lo === hi ? lo : `${lo} to ${hi}`} values`, t)
     return node({ kind: "call", name: t.text, args, line: t.line, column: t.column })
+  }
+
+  const remember = (t: Token) => {
+    remembered.add(t.text)
+    if (remembered.size > EXPR_LIMITS.maxRemembered)
+      fail(`remembers more than ${EXPR_LIMITS.maxRemembered} names`, t)
+  }
+  const previous = (at: Token, depth: number): Expr => {
+    expect("(")
+    const name = next()
+    if (name.kind !== "name") fail("prev takes a name and its starting value", name)
+    checkName(name)
+    expect(",")
+    const start = expression(depth + 1)
+    expect(")")
+    remember(name)
+    return node({ kind: "prev", name: name.text, start, line: at.line, column: at.column })
+  }
+
+  /** `rises(x)` is `x && !prev(x, false)`; `falls(x)` is `!x && prev(x, false)`. */
+  const edge = (at: Token): Expr => {
+    expect("(")
+    const t = next()
+    if (t.kind !== "name") fail(`${at.text} takes one name`, t)
+    checkName(t)
+    expect(")")
+    remember(t)
+    const place = { name: t.text, line: t.line, column: t.column }
+    const now = node<Expr>({ kind: "name", ...place })
+    const start = node<Expr>({ kind: "bool", value: false })
+    const before = node<Expr>({ kind: "prev", ...place, start })
+    const not = (arg: Expr) => node<Expr>({ kind: "unary", op: "!", arg })
+    const [left, right] = at.text === "rises" ? [now, not(before)] : [not(now), before]
+    return node({ kind: "binary", op: "&&", left, right })
   }
 
   const statements: Assignment[] = []
@@ -133,5 +170,5 @@ export function parseProgram(source: string): Program {
     if (end.kind !== "newline" && end.kind !== "end" && end.text !== ";")
       fail(`unexpected "${end.text}"`, end)
   }
-  return { statements }
+  return { statements, remembered: [...remembered] }
 }

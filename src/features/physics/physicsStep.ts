@@ -1,5 +1,5 @@
 import type { RigidBody } from "@dimforge/rapier3d-compat"
-import { dampingForce, dampingTorque } from "@/core/physics/damping"
+import { DAMPING_RATE_PER_S, dampingForce, dampingTorque } from "@/core/physics/damping"
 import {
   DRAG_SPRING,
   dragAcceleration,
@@ -13,6 +13,7 @@ import type { PhysicsBody, PhysicsScene } from "./buildPhysicsScene"
 import { applyCouplings } from "./couplingStep"
 import { applyHingeStops, type AppliedForce } from "./hingeLimits"
 import { TIME_STEP_S } from "./physicsConfig"
+import { POWERED_DAMPING_PER_S, type Power } from "./power"
 
 const vec = (p: { x: number; y: number; z: number }): Vec3 => [p.x, p.y, p.z]
 const quat = (p: { x: number; y: number; z: number; w: number }): Quat => [p.x, p.y, p.z, p.w]
@@ -41,10 +42,11 @@ export function grabPoint(drag: Drag): Vec3 {
   return add(vec(body.translation()), rotate(quat(body.rotation()), drag.grabLocalMm))
 }
 
-function applyDamping(body: RigidBody): void {
-  body.addForce(xyz(dampingForce(body.mass(), vec(body.linvel()))), false)
+function applyDamping(body: RigidBody, rate: number): void {
+  body.addForce(xyz(dampingForce(body.mass(), vec(body.linvel()), rate)), false)
   const axes = quatMultiply(quat(body.rotation()), quat(body.principalInertiaLocalFrame()))
-  body.addTorque(xyz(dampingTorque(vec(body.principalInertia()), axes, vec(body.angvel()))), false)
+  const slow = dampingTorque(vec(body.principalInertia()), axes, vec(body.angvel()), rate)
+  body.addTorque(xyz(slow), false)
 }
 
 function applyDrag(drag: Drag, params: DragSpringParams): AppliedForce {
@@ -60,6 +62,13 @@ function applyDrag(drag: Drag, params: DragSpringParams): AppliedForce {
   return { body, pointMm: grab, force }
 }
 
+export interface StepOptions {
+  params?: DragSpringParams
+  dt?: number
+  /** The circuit that drives the joints, and gravity (Phase 24); null in plain test mode. */
+  power?: Power | null
+}
+
 /**
  * Runs before every physics step (app: useBeforePhysicsStep; tests: before world.step()).
  * Forces persist in Rapier until reset, so each step starts from zero, then adds viscous
@@ -70,16 +79,17 @@ function applyDrag(drag: Drag, params: DragSpringParams): AppliedForce {
 export function beforePhysicsStep(
   scene: PhysicsScene,
   drag: Drag | null,
-  params: DragSpringParams = DRAG_SPRING,
-  dt: number = TIME_STEP_S
+  { params = DRAG_SPRING, dt = TIME_STEP_S, power = null }: StepOptions = {}
 ): void {
   for (const entry of scene.dynamic) {
     const { body } = entry
     // Asleep or not: a coupling may push a sleeping body, on top of nothing stale.
     body.resetForces(false)
     body.resetTorques(false)
-    if (!body.isSleeping() && drag?.entry !== entry) applyDamping(body)
+    if (!body.isSleeping() && drag?.entry !== entry)
+      applyDamping(body, power ? POWERED_DAMPING_PER_S : DAMPING_RATE_PER_S)
   }
+  power?.step(dt)
   const pull = drag ? applyDrag(drag, params) : null
   // After the resets: coupled joints share the forces just applied (and wake each other).
   if (scene.couplings.length > 0) applyCouplings(scene.couplings, dt)

@@ -1,5 +1,5 @@
 import { effortSource, flowSource, transformer, twoTerminal } from "../stampKit"
-import { num, type Behaviour, type Instance, type Reader } from "../types"
+import { num, type Behaviour, type Instance, type Reader, type Var } from "../types"
 
 // Mechanical blocks (PLAN 11.3): rotational ports carry ω and τ, linear ports v and F. In
 // steady state a spring is still (its two ends move together) and carries whatever force
@@ -77,6 +77,32 @@ const load: Behaviour = {
   stamp: (s, c) => flowSource(s, "frame", "axis", num(c, "torque")),
 }
 
+/**
+ * A joint of the assembly (Phase 24). With the power on, it answers a torque with the speed the
+ * physics gives it, ω = free + Σ give·τ over the joints it moves with; its branch is the torque
+ * it takes (axis → frame). Else it turns with nothing to push, and gravity comes in through a
+ * load's binding as before.
+ */
+const joint: Behaviour = {
+  branches: () => 1,
+  stamp: (s, c) => {
+    const tau = s.x(0)
+    if (!c.joint) return s.equation(0, tau, [[{ branch: 0 }, 1]])
+    s.flow("axis", tau, [[{ branch: 0 }, 1]])
+    s.flow("frame", -tau, [[{ branch: 0 }, -1]])
+    let speed = c.joint.free
+    const d: [Var, number][] = [
+      [{ port: "axis" }, 1],
+      [{ port: "frame" }, -1],
+    ]
+    for (const [of, give] of Object.entries(c.joint.give)) {
+      speed += give * s.x(0, of)
+      d.push([{ branch: 0, of }, -give])
+    }
+    s.equation(0, s.e("axis") - s.e("frame") - speed, d)
+  },
+}
+
 export const MECHANICAL_BEHAVIOURS: Readonly<Record<string, Behaviour>> = {
   "mechanical.groundRotational": { grounds: ["frame"] },
   "mechanical.groundTranslational": { grounds: ["frame"] },
@@ -85,4 +111,6 @@ export const MECHANICAL_BEHAVIOURS: Readonly<Record<string, Behaviour>> = {
   "mechanical.spring": spring,
   "mechanical.friction": friction,
   "mechanical.load": load,
+  "mechanical.joint": joint,
+  "mechanical.slide": joint,
 }

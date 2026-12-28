@@ -8,14 +8,18 @@ import type { Medium, NodeId, ParamValue } from "@/core/schema"
 export type SignalValue = number | boolean | string
 
 /** An unknown of the conserved system a model refers to: a port's effort or a branch flow. */
-export type Var = { port: string } | { branch: number }
+export type Var =
+  | { port: string }
+  | { branch: number }
+  /** A branch of another block: joints of one mechanism move each other (Phase 24). */
+  | { branch: number; of: string }
 
 /** Builds the Newton system at the current iterate (residuals and their derivatives). */
 export interface Stamper {
   /** The effort of a port's net now (0 for a reference net). */
   e: (port: string) => number
-  /** One of the instance's own branch unknowns now. */
-  x: (branch: number) => number
+  /** One of the instance's own branch unknowns now, or of the block `of`. */
+  x: (branch: number, of?: string) => number
   /**
    * Adds `value` to what flows out of the port's net into this block, with its partial
    * derivatives. KCL: the flows out of a net sum to zero.
@@ -63,8 +67,22 @@ export interface Instance {
   clock?: Clock | undefined
   /** The worst case (PLAN 19.4): a motor or servo here is held still, whatever its load. */
   stalled?: boolean
+  /** Power on (Phase 24): the circuit moves the parts, so a servo goes where it is told. */
+  live?: boolean
+  /** The joint in 3D this block stands for, as it moves now (Phase 24). */
+  joint?: JointMotion | undefined
   /** Its limits are tightened by a margin, to find what is close to one (PLAN 19.6). */
   tightened?: boolean
+}
+
+/**
+ * How a joint in 3D answers in the coming step (Phase 24): its speed would be `free` with nothing
+ * from the circuit, and `give` more for every N·m (rad/s) or N (m/s) put on it, or on another
+ * joint of the same mechanism: by the blocks that stand for them, its own included.
+ */
+export interface JointMotion {
+  free: number
+  give: Readonly<Record<string, number>>
 }
 
 /** A time run's step (Phase 17): the time solved at and the step to the next, s. */
@@ -105,6 +123,8 @@ export interface Injected {
   params: Record<string, Record<string, ParamValue>>
   signals: Record<string, number>
   light: Record<string, { from: string; gain: number }>
+  /** Power on (Phase 24): the joints in 3D that blocks stand for, by block. */
+  joints?: Record<string, JointMotion>
 }
 
 export const NOTHING_INJECTED: Injected = { params: {}, signals: {}, light: {} }

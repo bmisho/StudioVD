@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
+import { createTestRig } from "@/core/scene/testRig"
 import { setupRegistry as setup } from "./registryTestSetup"
 
 describe("test mode commands", () => {
@@ -12,6 +13,24 @@ describe("test mode commands", () => {
     registry.run("test.toggle")
     expect(session.getState().testMode).toBe(false)
     expect(registry.run("test.reset")).toBe(false)
+  })
+
+  it("switch the power on only with a joint for the circuit to move, and off with test mode", () => {
+    const { registry, session, document } = setup()
+    expect(registry.run("test.power")).toBe(false)
+    const node = document.getState().addBlock("mechanical.joint@1", { x: 0, y: 0 })
+    expect(registry.isEnabled("test.power")).toBe(false) // not tied to a hinge yet
+    document.getState().insertEntities(createTestRig())
+    const hinge = Object.values(document.getState().doc.mates)[0]
+    if (!node || !hinge) throw new Error("no hinge")
+    document.getState().setBlockJoint(node, hinge.id)
+    expect(registry.run("test.power")).toBe(true)
+    expect(session.getState()).toMatchObject({ testMode: true, powered: true })
+    registry.run("test.power")
+    expect(session.getState()).toMatchObject({ testMode: true, powered: false })
+    registry.run("test.power")
+    registry.run("test.toggle")
+    expect(session.getState()).toMatchObject({ testMode: false, powered: false })
   })
 
   it("inserts the physics test rig as one undoable change, then frames it", async () => {

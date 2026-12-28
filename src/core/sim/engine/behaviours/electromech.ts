@@ -1,5 +1,5 @@
 import { conductance, sigmoid, sigmoidSlope, twoTerminal } from "../stampKit"
-import { num, type Behaviour, type Var } from "../types"
+import { asNumber, num, type Behaviour, type Instance, type Reader, type Var } from "../types"
 import { hold, holdCheck, holdSettle } from "./hold"
 
 // Motors and actuators (PLAN 11.3, 12.7). Shafts are rotational ports against their frame.
@@ -51,12 +51,33 @@ const dcMotor: Behaviour = {
 /** Powered above about 1 V: below that a servo neither holds nor draws its idle current. */
 const powered = (v: number) => sigmoid(v, 1, 0.2)
 
+/** How soon a servo closes in on its command at the end of its way, s. */
+const SERVO_SETTLE_S = 0.05
+
+/** Where the pulse sends a servo: 0 is the middle of its travel, where power on finds it. */
+function servoTarget(c: Instance, r: Reader): number | null {
+  const pulse = r.input("command")
+  if (pulse === undefined) return null
+  const [lo, hi, range] = [num(c, "pulseMin"), num(c, "pulseMax"), num(c, "range")]
+  if (hi <= lo) return null
+  return (Math.min(1, Math.max(0, (asNumber(pulse) - lo) / (hi - lo))) - 0.5) * range
+}
+
+/** With the power on in 3D it turns to its command, no faster than it can; else it holds. */
+function servoSpeed(c: Instance, r: Reader): number {
+  const target = c.live ? servoTarget(c, r) : null
+  if (target === null) return 0
+  const most = num(c, "speed")
+  const wanted = (target - Number(c.state.angle ?? 0)) / SERVO_SETTLE_S
+  return Math.min(most, Math.max(-most, wanted))
+}
+
 /** Servo: holds its angle up to its stall torque, drawing more current the harder it holds. */
 const servo: Behaviour = {
   branches: () => 1,
-  stamp: (s, c) => {
+  stamp: (s, c, r) => {
     const v = s.e("pos") - s.e("neg")
-    hold(s, c, num(c, "stallTorque"), v > 3 && !c.stalled)
+    hold(s, c, num(c, "stallTorque"), v > 3 && !c.stalled, servoSpeed(c, r))
     if (c.stalled) conductance(s, "shaft", "frame", LOCK)
     // Current: idle plus a share of stall current in proportion to the torque held.
     const tau = s.x(0)
@@ -79,7 +100,11 @@ const servo: Behaviour = {
     ])
   },
   settle: (c, r) =>
-    !c.stalled && holdSettle(c, r, num(c, "stallTorque"), r.e("pos") - r.e("neg") > 3),
+    !c.stalled &&
+    holdSettle(c, r, num(c, "stallTorque"), r.e("pos") - r.e("neg") > 3, servoSpeed(c, r)),
+  advance: (c, r, { dt }) => {
+    if (c.live) c.state.angle = Number(c.state.angle ?? 0) + (r.e("shaft") - r.e("frame")) * dt
+  },
   check: (c) => (c.stalled ? [] : holdCheck(c)),
 }
 

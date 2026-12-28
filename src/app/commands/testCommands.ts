@@ -1,5 +1,6 @@
 import { createTestRig } from "@/core/scene/testRig"
 import { prepareTestRigAssets } from "@/core/scene/testRigAssets"
+import { hasDrivenJoint } from "@/core/sim/live"
 import { applyTestPose } from "@/features/physics/applyPose"
 import type { Command, CommandDeps } from "./types"
 
@@ -13,6 +14,15 @@ export function testCommands(deps: CommandDeps): Command[] {
       label: "Test Mode",
       run: () => s().toggleTestMode(),
       isChecked: () => s().testMode,
+    },
+    {
+      // The circuit then turns the joints its "in 3D" blocks stand for, with gravity (Phase 24).
+      id: "test.power",
+      label: "Power On",
+      run: () => s().togglePower(),
+      isEnabled: () => s().powered || hasDrivenJoint(document.getState().doc),
+      isChecked: () => s().powered,
+      disabledReason: "Tie a “Hinge in 3D” or “Slide in 3D” block to a mate first",
     },
     {
       id: "test.reset",

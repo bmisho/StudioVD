@@ -4,7 +4,6 @@ import { documentHistory } from "@/store/document/history"
 import { useSessionStore, type SimStatus } from "@/store/session/sessionStore"
 import { useSimulationStore } from "@/store/session/simulationStore"
 import { useTimeRunStore } from "@/store/session/timeRunStore"
-import type { SimResult } from "@/core/sim/engine/results"
 import type { SimulationReply, SimulationRequest } from "@/workers/simulationProtocol"
 import { wireRuns } from "@/core/connectors/cableWire"
 import { NO_VISUALS, visualsOf } from "@/core/bindings/visuals"
@@ -12,6 +11,7 @@ import { sampleNow } from "@/features/bindings/bindingSampler"
 import { watchLiveBindings } from "@/features/bindings/liveBindings"
 import { useSimVisualStore } from "@/features/bindings/simVisualStore"
 import { flowScales } from "./readouts"
+import { statusOf } from "./simStatus"
 import { createScheduler } from "./solveScheduler"
 
 // Keeps the operating point current (PLAN 12.8): every schematic or settings change solves
@@ -21,11 +21,6 @@ const DEBOUNCE_MS = 150
 const THROTTLE_MS = 1000 / 30
 /** Only a solve slower than this shows "Solving…" (it would flicker at 30 Hz otherwise). */
 const SLOW_MS = 300
-
-function statusOf(result: SimResult): SimStatus {
-  if (result.diagnostics.some((d) => d.severity === "error")) return "error"
-  return result.diagnostics.some((d) => d.severity === "warning") ? "warning" : "solved"
-}
 
 /** Starts solving in the background; returns the stop function. */
 export function startSimulation(): () => void {
@@ -58,6 +53,7 @@ export function startSimulation(): () => void {
       if (reply.id !== nextId) return // a newer request is on its way
       // While a time run is open its samples are what the views show (Phase 17).
       if (useTimeRunStore.getState().status !== "idle") return settle()
+      if (useSessionStore.getState().powered) return settle() // power on: the run's own solves
       if (reply.ok && "result" in reply) {
         state = reply.result.state
         const { doc } = useDocumentStore.getState()
@@ -80,6 +76,7 @@ export function startSimulation(): () => void {
     debounceMs: DEBOUNCE_MS,
     throttleMs: THROTTLE_MS,
     run: (done) => {
+      if (useSessionStore.getState().powered) return done()
       const { doc } = useDocumentStore.getState()
       if (Object.keys(doc.schematic.nodes).length === 0) {
         useSimulationStore.getState().setResult(null)
@@ -119,11 +116,16 @@ export function startSimulation(): () => void {
   const stopRun = useTimeRunStore.subscribe((s, prev) => {
     if (s.status === "idle" && prev.status !== "idle") scheduler.changed(false)
   })
+  // So does switching the power off.
+  const stopPower = useSessionStore.subscribe((s, prev) => {
+    if (!s.powered && prev.powered) scheduler.changed(false)
+  })
   scheduler.changed(false)
   return () => {
     unsubscribe()
     stopLive()
     stopRun()
+    stopPower()
     scheduler.dispose()
     if (slow !== null) clearTimeout(slow)
     worker?.terminate()

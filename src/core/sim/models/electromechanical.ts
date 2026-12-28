@@ -28,7 +28,7 @@ export const ELECTROMECHANICAL: ModelDef[] = [
     id: "electromech.servo",
     major: 1,
     name: "Servo",
-    summary: "Holds the commanded angle up to its stall torque",
+    summary: "Turns to the commanded angle and holds it, up to its stall torque",
     category: "electromechanical",
     symbol: "servo",
     ports: [...power, signal("in", "command", "Pulse", "data", "s", "pulse"), shaft, frame],
@@ -40,6 +40,8 @@ export const ELECTROMECHANICAL: ModelDef[] = [
       num("idleCurrent", "Idle current", "A", 0.01, { min: 0 }, true),
       num("stallCurrent", "Stall current", "A", 1, { min: 0 }, true),
       num("minVoltage", "Minimum supply, 0 = not set", "V", 0, { min: 0, max: 100 }),
+      // 0.1 s for 60°, a common rating of small servos.
+      num("speed", "Speed without load", "rad/s", Math.PI / 3 / 0.1, { min: 0, max: 100 }, true),
     ],
   },
   {

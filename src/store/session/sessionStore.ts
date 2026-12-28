@@ -61,6 +61,8 @@ export interface SessionState {
   testMode: boolean
   /** Bumped by "Reset to Design Pose": the physics world restarts from the design pose. */
   testRun: number
+  /** Test mode with the power on (Phase 24): the circuit moves the joints it is tied to. */
+  powered: boolean
   simStatus: SimStatus
   /** Modal dialog currently open, if any. */
   dialog: DialogId | null
@@ -90,6 +92,8 @@ export interface SessionState {
   setPanelOpen: (side: "left" | "right", open: boolean) => void
   toggleTestMode: () => void
   restartTestMode: () => void
+  /** Power on: starts test mode if need be; off: test mode goes on without the circuit. */
+  togglePower: () => void
   openDialog: (dialog: DialogId) => void
   openBlockEditor: (id: BlockDefId | null) => void
   setSimStatus: (status: SimStatus) => void
@@ -115,6 +119,7 @@ export const initialSessionState = {
   rightPanelOpen: true,
   testMode: false,
   testRun: 0,
+  powered: false,
   simStatus: "idle",
   dialog: null,
   blockEditor: null,
@@ -160,7 +165,9 @@ export function createSessionStore() {
     // Tools edit the design pose: entering test mode ends them.
     toggleTestMode: () =>
       set((s) =>
-        s.testMode ? { testMode: false } : { testMode: true, activeTool: "select", mateDraft: null }
+        s.testMode
+          ? { testMode: false, powered: false }
+          : { testMode: true, activeTool: "select", mateDraft: null }
       ),
     resetForDocument: () =>
       set({
@@ -168,11 +175,18 @@ export function createSessionStore() {
         enteredComponent: null,
         isolated: null,
         testMode: false,
+        powered: false,
         activeTool: "select",
         mateDraft: null,
         blockEditor: null,
       }),
     restartTestMode: () => set((s) => (s.testMode ? { testRun: s.testRun + 1 } : {})),
+    togglePower: () =>
+      set((s) =>
+        s.powered
+          ? { powered: false }
+          : { powered: true, testMode: true, activeTool: "select", mateDraft: null }
+      ),
     openDialog: (dialog) => set({ dialog }),
     openBlockEditor: (blockEditor) => set({ blockEditor }),
     setSimStatus: (simStatus) => set({ simStatus }),

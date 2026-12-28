@@ -54,8 +54,7 @@ export function liveOf(doc: SceneDocument): Live {
 }
 
 /** The solver's inputs from the bindings, now. */
-export function sampleNow(): Injected {
-  const { doc } = useDocumentStore.getState()
+export function sampleNow(doc: SceneDocument = useDocumentStore.getState().doc): Injected {
   if (Object.keys(doc.bindings).length === 0) return { params: {}, signals: {}, light: {} }
   const masses = new Map(
     physicsModelFromDocument(doc).bodies.flatMap((b) =>

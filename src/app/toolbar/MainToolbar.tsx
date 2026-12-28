@@ -13,9 +13,11 @@ import {
   Rows2,
   Square,
   Undo2,
+  Zap,
 } from "lucide-react"
 import { Toolbar } from "radix-ui"
 import { useStore } from "zustand"
+import { hasDrivenJoint } from "@/core/sim/live"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { useAnchorTarget } from "@/store/session/anchorTargetStore"
 import { useSessionStore } from "@/store/session/sessionStore"
@@ -29,6 +31,8 @@ export function MainToolbar() {
   const activeTool = useSessionStore((s) => s.activeTool)
   const drawingCables = useAnchorTarget((s) => s.target?.kind === "cable")
   const testMode = useSessionStore((s) => s.testMode)
+  const powered = useSessionStore((s) => s.powered)
+  const canPower = useDocumentStore((s) => hasDrivenJoint(s.doc))
   const ortho = useSessionStore((s) => s.projection === "orthographic")
   const vertical = useSessionStore((s) => s.splitOrientation === "vertical")
   const canUndo = useStore(useDocumentStore.temporal, (s) => s.pastStates.length > 0)
@@ -64,6 +68,12 @@ export function MainToolbar() {
       <div className="flex-1" />
       <ToolbarButton command="test.reset" icon={RotateCcw} disabled={!testMode} />
       <ToolbarButton command="test.applyPose" icon={Pin} disabled={!testMode} />
+      <ToolbarButton
+        command="test.power"
+        icon={Zap}
+        pressed={powered}
+        disabled={!powered && !canPower}
+      />
       <ToolbarButton command="test.toggle" icon={testMode ? Square : Play} pressed={testMode} />
     </Toolbar.Root>
   )

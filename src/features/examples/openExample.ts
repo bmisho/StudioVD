@@ -10,6 +10,7 @@ import { hingeDimmer } from "./hingeDimmer"
 import { leverTorque } from "./leverTorque"
 import { lightPath } from "./lightPath"
 import { limitSwitch } from "./limitSwitch"
+import { servoArm } from "./servoArm"
 
 // Help › Examples (PLAN 13.5): each builds a new, unsaved project from scratch.
 
@@ -18,6 +19,7 @@ export const EXAMPLES = {
   limitSwitch: { name: "Limit switch cuts a motor", build: limitSwitch },
   leverTorque: { name: "Lever torque sets servo current", build: leverTorque },
   lightPath: { name: "Light path blocked by a part", build: lightPath },
+  servoArm: { name: "Servos move an arm", build: servoArm },
   guitarPedal: { name: "Guitar pedal", build: guitarPedal },
   floodAndDrain: { name: "Flood and drain (two Euroboxes)", build: floodAndDrain },
 } as const

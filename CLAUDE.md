@@ -311,10 +311,19 @@ Further rules:
   `core/thermal` the temperatures. When in doubt it errs hot. A material's limit is known only by
   `builtinKey` with a source (`surfaces.ts`); unknown is never judged. The result names its document
   (`heatStore`) and any change hides it; `PartSimLook` draws its tint over a binding's.
+- Power on (Phase 24): `physics/power.ts` adds gravity and what the circuit puts on each driven
+  joint before every step. The circuit is solved then and there on the main thread
+  (`powerRun.ts`, `core/sim/live.ts`), the one exception to solving in the worker: it sees each
+  joint as ω = free + Σ give·τ, with `give` the mechanism's true mobility
+  (`core/physics/constrainedMobility.ts`, loops and gears included). Pushes and gravity go on as
+  the forces the joints would leave, never as a bare torque: light links fly apart otherwise.
+  Change either only with `power.test.ts` passing. Powered scenes use impulse joints
+  only. A joint block's mate is its `position` input's `mateCoordinate` binding.
 - Bindings (Phase 13): 3D → solver goes through `core/bindings/sample.ts` at the poses drawn
   now (part objects in test mode); the solver's results come back as `simVisualStore` entries
   that each part's overlays read (glow, tint, arrows, labels, ghosts: overlays like the
-  highlight, never picked, never in bounds or exports). The simulation never moves a part. A
+  highlight, never picked, never in bounds or exports). The simulation moves a part only with the
+  power on (Phase 24). A
   binding into an input is that input's one driver; deleting what a binding names deletes it,
   and component records forget bindings that went (`pruneComponents`).
 - Catalog (Phase 14): only Rust goes online, only on an explicit action (Refresh, Download,
@@ -539,7 +548,8 @@ Linux dev needs: `libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindi
 
 - Project files: `.stvd` (zip). App identifier: `com.studiovd.desktop`.
 - Simulation: steady state by default; an opt-in Time run steps it (Phase 17, owner 2026-12-05).
-  Simulation drives visuals only; it never moves parts.
+  Simulation drives visuals only; it moves parts only in test mode with the power on, through
+  joints tied to a block (Phase 24).
 - Default mouse mapping: SolidWorks-style (middle-drag orbit, Ctrl+middle pan, wheel zoom).
 - Component library: model packs are download-only (never in the installer); generator code,
   simulation models and symbols ship in the app. Inserted components are copied into the

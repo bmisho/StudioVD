@@ -1,4 +1,4 @@
-import { num, terminal, type ModelDef } from "./define"
+import { num, signal, terminal, type ModelDef } from "./define"
 
 const rot = (key: string, name: string, side?: "left" | "right" | "bottom") =>
   terminal(key, name, "mechRotational", "rad/s", side ? { side } : {})
@@ -97,5 +97,33 @@ export const MECHANICAL: ModelDef[] = [
     symbol: "load",
     ports: [{ ...rot("axis", "Axis"), reference: "frame" }, rot("frame", "Frame", "bottom")],
     params: [num("torque", "Torque", "N·m", 0, { min: -1e6, max: 1e6 })],
+  },
+  {
+    id: "mechanical.joint",
+    major: 1,
+    name: "Hinge in 3D",
+    summary: "A hinge of the assembly: what is on this axis turns it in test mode, power on",
+    category: "mechanical",
+    symbol: "load",
+    ports: [
+      { ...rot("axis", "Axis"), reference: "frame" },
+      rot("frame", "Frame", "bottom"),
+      signal("in", "position", "Its angle", "data", "rad"),
+    ],
+    params: [],
+  },
+  {
+    id: "mechanical.slide",
+    major: 1,
+    name: "Slide in 3D",
+    summary: "A slide of the assembly: what is on this axis moves it in test mode, power on",
+    category: "mechanical",
+    symbol: "load",
+    ports: [
+      { ...lin("axis", "Axis"), reference: "frame" },
+      lin("frame", "Frame", "bottom"),
+      signal("in", "position", "Its position", "data", "m"),
+    ],
+    params: [],
   },
 ]

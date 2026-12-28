@@ -32,14 +32,34 @@ const offlineGuard = async (
   expect(blocked, "the webview makes no network requests (CLAUDE.md §6)").toEqual([])
 }
 
-export const test = base.extend<{ offlineGuard: undefined }>({
+/** What the project mock holds before the app starts (`tauriProjectMock.ts` reads it). */
+export interface E2ESeed {
+  disk?: Record<string, string>
+  recovery?: { token: string; title: string; scene: string }[]
+  launch?: string
+}
+
+export const test = base.extend<{ offlineGuard: undefined; seed: E2ESeed | null }>({
   offlineGuard: [offlineGuard, { auto: true }],
-  page: async ({ page }, use) => {
+  // Seeded before the first load, never by a reload: WebKit sometimes never finished loading
+  // the app a second time while its 3D view started (CI, 2026-12-28).
+  seed: [null, { option: true }],
+  page: async ({ page, seed }, use) => {
+    if (seed !== null)
+      await page.addInitScript((json) => {
+        try {
+          sessionStorage.setItem("e2e-seed", json)
+        } catch {
+          // about:blank has no storage; the app's own page does
+        }
+      }, JSON.stringify(seed))
     await page.addInitScript(installTauriMockScript)
     await page.addInitScript(installProjectMockScript)
     await page.addInitScript(installCatalogMockScript)
     await page.goto("/")
-    await expect(page.getByRole("menubar", { name: "Main menu" })).toBeVisible()
+    // includeHidden: a seeded recovery dialog hides the rest of the app from assistive tech.
+    const menubar = page.getByRole("menubar", { name: "Main menu", includeHidden: true })
+    await expect(menubar).toBeVisible()
     await use(page)
   },
 })

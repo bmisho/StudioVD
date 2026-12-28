@@ -1,4 +1,5 @@
 import type { SceneDocument } from "@/core/schema"
+import type { HeatSources } from "@/core/sim/analysis/heatSources"
 import type { PowerBudget } from "@/core/sim/analysis/powerBudget"
 import type { Sweep, SweepSpec } from "@/core/sim/analysis/sweep"
 import type { SimResult } from "@/core/sim/engine/results"
@@ -20,6 +21,8 @@ export interface SimulationRequest {
   run?: { duration: number; dt: number; sampleEvery: number }
   /** Instead: the power budget, now and in the worst case (PLAN 19.5). */
   budget?: true
+  /** Instead: the heat each block gives off, now and in the worst case (PLAN 23.1). */
+  heat?: true
   /** Instead: a sweep over parameters (PLAN 19.6). */
   sweep?: SweepSpec
 }
@@ -28,5 +31,6 @@ export type SimulationReply =
   | { id: number; ok: true; result: SimResult; ms: number }
   | { id: number; ok: true; run: TimeRun; ms: number }
   | { id: number; ok: true; budget: PowerBudget; ms: number }
+  | { id: number; ok: true; heat: HeatSources; ms: number }
   | { id: number; ok: true; sweep: Sweep; ms: number }
   | { id: number; ok: false; message: string }

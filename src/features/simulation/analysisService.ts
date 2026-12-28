@@ -1,3 +1,4 @@
+import type { HeatSources } from "@/core/sim/analysis/heatSources"
 import type { PowerBudget } from "@/core/sim/analysis/powerBudget"
 import type { Sweep, SweepSpec } from "@/core/sim/analysis/sweep"
 import { sampleNow } from "@/features/bindings/bindingSampler"
@@ -18,7 +19,7 @@ export interface Asked<T> {
 }
 
 function ask<T>(
-  what: Pick<SimulationRequest, "budget" | "sweep">,
+  what: Pick<SimulationRequest, "budget" | "heat" | "sweep">,
   read: (reply: SimulationReply) => T | null
 ): Asked<T> {
   if (typeof Worker === "undefined")
@@ -57,6 +58,10 @@ function ask<T>(
 /** The power budget now and with every motor and servo stalled (PLAN 19.5). */
 export const askBudget = (): Asked<PowerBudget> =>
   ask({ budget: true }, (r) => (r.ok && "budget" in r ? r.budget : null))
+
+/** What each block turns into heat, now and at worst (PLAN 23.1). */
+export const askHeat = (): Asked<HeatSources> =>
+  ask({ heat: true }, (r) => (r.ok && "heat" in r ? r.heat : null))
 
 /** A sweep over one or two parameters (PLAN 19.6). */
 export const askSweep = (sweep: SweepSpec): Asked<Sweep> =>

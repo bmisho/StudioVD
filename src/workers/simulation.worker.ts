@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+import { heatSources } from "@/core/sim/analysis/heatSources"
 import { powerBudget } from "@/core/sim/analysis/powerBudget"
 import { runSweep } from "@/core/sim/analysis/sweep"
 import { worstCase } from "@/core/sim/analysis/worstCase"
@@ -7,15 +8,16 @@ import { runTime } from "@/core/sim/engine/timeRun"
 import type { SimulationReply, SimulationRequest } from "./simulationProtocol"
 
 // The solver (PLAN 12.8): off the main thread, one request at a time; a steady solve, a time
-// run (Phase 17) stepping it, or a power budget or sweep (Phase 19) repeating it.
+// run (Phase 17) stepping it, or a power budget, sweep or heat (Phases 19, 23) repeating it.
 
 const scope = self as unknown as DedicatedWorkerGlobalScope
 
-function answer({ doc, state, injected, run, budget, sweep }: SimulationRequest) {
+function answer({ doc, state, injected, run, budget, heat, sweep }: SimulationRequest) {
   if (run) return { run: runTime(doc, { ...run, injected }) }
   if (sweep) return { sweep: runSweep(doc, sweep, injected) }
   const result = simulate(doc, { state, injected })
   if (budget) return { budget: powerBudget(doc, result, worstCase(doc, result, { injected })) }
+  if (heat) return { heat: heatSources(doc, result, worstCase(doc, result, { injected }).result) }
   return { result }
 }
 

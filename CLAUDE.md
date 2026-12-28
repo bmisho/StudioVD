@@ -54,6 +54,7 @@ src/
     motion/       Joint sweep: mesh clashes, cables on the way, ghosts (Phase 20)
     print/        Print check: thin walls, findings, coloured faces (Phase 21)
     order/        Order of assembly: removal test on meshes, exploded view, tool room (Phase 22)
+    heat/         Heat check: outside of real meshes, closed boxes, colours (Phase 23)
     simulation/   Solver scheduling (worker), results popover
     bindings/     Binding editor, sampler at the drawn poses, live watch, 3D visual store
     examples/     Help › Examples, built from generated parts
@@ -68,6 +69,7 @@ src/
     sim/          Block models registry, connection rules, expression language; netlist
                   compiler, MNA solver, signal propagation (no three.js at all)
     print/        Print limits and screw holes (sourced), overhangs, bed fit, holes
+    thermal/      Cooling in still air, softening temperatures (sourced), the heat report
     schematic/    Block layout, built-in symbols, domain looks, SVG export (pure)
     bindings/     Binding sampler, light formula, box contact, visuals from results (pure)
     generators/   Parametric standard parts: <id>/v<major>.ts (pure, runs in a worker)
@@ -304,6 +306,11 @@ Further rules:
   in slices like the motion check. Session state naming its document (`orderStore`). While parts
   are shown apart `PartsLayer` mounts `ExplodedPart`s instead of `PartView`s, so no tool, pick or
   gizmo reaches a part that is not where the document says. Fasteners are known by their generator.
+- Heat check (Phase 23): `core/sim/analysis/heatSources.ts` (in the solver worker) gives each
+  block's loss, `features/heat/heatBodies.ts` its component's convex hull and box, and
+  `core/thermal` the temperatures. When in doubt it errs hot. A material's limit is known only by
+  `builtinKey` with a source (`surfaces.ts`); unknown is never judged. The result names its document
+  (`heatStore`) and any change hides it; `PartSimLook` draws its tint over a binding's.
 - Bindings (Phase 13): 3D → solver goes through `core/bindings/sample.ts` at the poses drawn
   now (part objects in test mode); the solver's results come back as `simVisualStore` entries
   that each part's overlays read (glow, tint, arrows, labels, ghosts: overlays like the

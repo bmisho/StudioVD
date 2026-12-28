@@ -3,6 +3,7 @@ import { createEmptyDocument } from "@/core/schema"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { DEFAULT_PREFERENCES, usePreferencesStore } from "@/store/preferences/preferencesStore"
 import { endAnchorTarget } from "@/store/session/anchorTargetStore"
+import { clearHeat } from "@/store/session/heatStore"
 import { clearMotion } from "@/store/session/motionStore"
 import { clearOrder } from "@/store/session/orderStore"
 import { clearPrint } from "@/store/session/printStore"
@@ -18,6 +19,7 @@ export function resetStores(): void {
   useSessionStore.setState({ ...initialSessionState })
   usePreferencesStore.setState({ ...DEFAULT_PREFERENCES })
   endAnchorTarget()
+  clearHeat()
   clearMotion()
   clearPrint()
   clearOrder()

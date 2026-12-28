@@ -6,9 +6,8 @@ import { assemblyUnits, type AssemblyUnit } from "@/core/assembly/order/units"
 import type { Bounds } from "@/core/geometry/meshData"
 import type { Part, SceneDocument } from "@/core/schema"
 import { matrixOf } from "@/features/motion/motionPoses"
-import { solidOf, type Solid } from "@/features/motion/solid"
-import { assetBoxGeometry } from "@/features/viewport/parts/assetBoxGeometry"
-import { assetCache } from "@/features/viewport/parts/assetCache"
+import { partSolid } from "@/features/motion/partSolid"
+import type { Solid } from "@/features/motion/solid"
 import { useDocumentStore } from "@/store/document/documentStore"
 import { useOrderStore, type OrderRun } from "@/store/session/orderStore"
 import { removalQueries } from "./removal"
@@ -101,11 +100,9 @@ export async function startOrder(toolLengthMm: number): Promise<void> {
   const { doc } = useDocumentStore.getState()
   let boxes = 0
   const work = orderWork(doc, toolLengthMm, (part) => {
-    const asset = Object.hasOwn(doc.assets, part.assetId) ? doc.assets[part.assetId] : undefined
-    if (!asset) return null
-    const loaded = assetCache.getFor(asset)?.geometry
-    if (!loaded) boxes++
-    return solidOf(loaded ?? assetBoxGeometry(asset))
+    const { solid, boxed } = partSolid(doc, part)
+    if (boxed) boxes++
+    return solid
   })
   useOrderStore.setState({ running: { progress: 0 }, run: null, view: null, message: null })
   try {

@@ -16,6 +16,12 @@ const mateOf = (p: Placed, key: string): MateId => {
   return id
 }
 
+/** The block stands for this component: selecting one shows the other, and its heat is there. */
+function link(node: NodeId, { parts }: Placed): void {
+  const [part] = Object.values(parts)
+  if (part) useDocumentStore.getState().linkNode(node, part)
+}
+
 /** A row of blocks 288 apart (room for two wires between them); the second row below. */
 const COLUMN = 288
 const ROW = 176
@@ -37,6 +43,8 @@ export function pedalCircuit(p: PedalParts): void {
   const gndBat = block("electrical.ground@1", COLUMN / 2, 2 * ROW)
   const rename = (id: NodeId, name: string) => useDocumentStore.getState().renameNode(id, name)
   rename(latch, "Footswitch")
+  link(latch, p.footswitch)
+  link(bat, p.battery)
   let previous: { node: NodeId; port: string } = { node: latch, port: "b" }
   // Volume divides the supply (its far end grounded); Gain and Tone trim the LED's current.
   const pots = [
@@ -48,6 +56,7 @@ export function pedalCircuit(p: PedalParts): void {
     if (!pot) throw new Error(`The pedal is missing its ${name} pot.`)
     const node = block("electrical.potentiometer@1", (i + 1) * COLUMN, 0, { resistance: ohms })
     rename(node, name)
+    link(node, pot)
     wire(previous.node, previous.port, node, "a")
     if (i === 0) wire(node, "b", block("electrical.ground@1", 1.5 * COLUMN, ROW), "gnd")
     previous = { node, port: "wiper" }
@@ -62,6 +71,7 @@ export function pedalCircuit(p: PedalParts): void {
   }
   const res = block("electrical.resistor@1", 4 * COLUMN, 0, { resistance: 330 })
   const led = block("electrical.led@1", 5 * COLUMN, 0)
+  link(led, p.led)
   const gndLed = block("electrical.ground@1", 5.5 * COLUMN, ROW)
   wire(previous.node, previous.port, res, "a")
   wire(res, "b", led, "anode")

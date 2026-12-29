@@ -22,11 +22,19 @@ async function openExample(page: Page, name: string, part: string, dismissPrompt
 }
 const status = (page: Page) => page.getByRole("contentinfo", { name: "Status bar" })
 
+/**
+ * For the first solve (its worker loads then) and for whatever test mode has to move first: it
+ * runs 4 physics steps a frame, so at 1 frame a second a lid needs 3 s to lift. On a busy
+ * runner both took more than an assertion's 5 s (CI, 2026-12-28).
+ */
+const SLOW = { timeout: 30_000 }
+test.describe.configure({ timeout: 90_000 })
+
 test("lever torque: gravity on the arm sets the servo's current, shown at the hinge", async ({
   page,
 }) => {
   await openExample(page, "Lever torque sets servo current", "Arm (1 DOF)")
-  await expect(status(page)).toContainText("Solved")
+  await expect(status(page)).toContainText("Solved", SLOW)
   // A 10 × 5 × 150 mm steel arm: 0.0589 kg at 75 mm, 43 mN·m; the servo draws
   // 10 mA + 1 A × 0.043/0.18 ≈ 250 mA. The label is a DOM element over the 3D view.
   await expect(page.getByText(/^2\d\d(\.\d+)? mA$/)).toBeVisible()
@@ -36,12 +44,14 @@ test("light path: the sensor reads I/d² across the base", async ({ page }) => {
   await openExample(page, "Light path blocked by a part", "Shutter (1 DOF)")
   // 50 cd over 0.15 m: 50 / 0.0225 = 2222 lx, face on.
   // The label over the 3D view (the sensor block in the schematic shows the same reading).
-  await expect(page.getByRole("region", { name: "3D View" }).getByText("2.222 klx")).toBeVisible()
+  await expect(page.getByRole("region", { name: "3D View" }).getByText("2.222 klx")).toBeVisible(
+    SLOW
+  )
 })
 
 test("hinge dimmer and limit switch build, bind and solve", async ({ page }) => {
   await openExample(page, "Hinge dims an LED", "Lid (1 DOF)")
-  await expect(status(page)).toContainText("Solved")
+  await expect(status(page)).toContainText("Solved", SLOW)
   // Closed lid: wiper at 0, the LED is dark.
   await expect(
     page.locator(".react-flow__node").filter({ hasText: "LED 1" }).getByTestId("block-readout")
@@ -53,12 +63,12 @@ test("hinge dimmer and limit switch build, bind and solve", async ({ page }) => 
 
   await openExample(page, "Limit switch cuts a motor", "Flap (1 DOF)", true)
   // The flap rests on the base: contact opens the switch; the motor stands still.
-  await expect(status(page)).toContainText("Solved")
+  await expect(status(page)).toContainText("Solved", SLOW)
 })
 
 test("live loop: opening the lid in test mode lights the LED", async ({ page }) => {
   await openExample(page, "Hinge dims an LED", "Lid (1 DOF)")
-  await expect(status(page)).toContainText("Solved")
+  await expect(status(page)).toContainText("Solved", SLOW)
   const reading = page
     .locator(".react-flow__node")
     .filter({ hasText: "LED 1" })
@@ -72,7 +82,7 @@ test("live loop: opening the lid in test mode lights the LED", async ({ page }) 
   await page.mouse.down()
   for (let i = 1; i <= 20; i++) await page.mouse.move(grab.x - i * 3, grab.y - i * 12)
   // The pose buffer → sampler → worker → readout loop: the LED lights while the lid is open.
-  await expect.poll(async () => (await reading.textContent()) ?? "0 cd").not.toBe("0 cd")
+  await expect.poll(async () => (await reading.textContent()) ?? "0 cd", SLOW).not.toBe("0 cd")
   await page.mouse.up()
 })
 

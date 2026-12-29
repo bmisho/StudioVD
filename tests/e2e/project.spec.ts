@@ -113,10 +113,11 @@ test.describe("projects", () => {
     await page.evaluate(() => (window as unknown as E2EWindow).__E2E__.requestClose())
     const prompt = page.getByRole("alertdialog", { name: "Save changes to Untitled?" })
     await expect(prompt).toBeVisible()
-    // Widen that 50 ms window so the test hits it every time.
+    // Widen that 50 ms window so the test hits it every time: at 1 s, one slow frame still ended
+    // both fades at once (CI, 2026-12-28). Reopening cuts the long fade short.
     await page.addStyleTag({
       content:
-        '[data-slot="dialog-content"][data-state="closed"] { animation-duration: 1s !important }',
+        '[data-slot="dialog-content"][data-state="closed"] { animation-duration: 20s !important }',
     })
     const reopened = page.evaluate(
       () =>

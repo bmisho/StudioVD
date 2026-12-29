@@ -13,6 +13,8 @@ import { effectiveParam } from "../params"
 import { behaviourOf } from "./behaviours"
 import { sentFrom } from "./behaviours/firmware"
 import { groundingDiagnostics } from "./grounding"
+import { stepDrivers } from "../firmware/steps"
+import { linkSteppers } from "./stepperLinks"
 import { wireBlock, type WireRuns } from "./wires"
 import {
   NOTHING_INJECTED,
@@ -110,6 +112,7 @@ export function compileNetlist(
   }
   const parent = domains.map((_, i) => i)
   const drivers = new Map<string, string>()
+  const steps = stepDrivers(doc)
   const carried: { id: EdgeId; a: number; b: number; joins: NodeId[] }[] = []
   for (const e of Object.values(edges)) {
     const [a, b] = [
@@ -170,7 +173,7 @@ export function compileNetlist(
       def,
       behaviour,
       nets: {},
-      drivers: {},
+      drivers: { ...steps[node.id] },
       firstBranch: 0,
       branches: 0,
       gains: {},
@@ -196,6 +199,7 @@ export function compileNetlist(
     if (run && na !== undefined && nb !== undefined)
       blocks.push(wireBlock(id, run, { a: na, b: nb }, joins))
   }
+  linkSteppers(blocks)
   diagnostics.push(...groundingDiagnostics(nets, blocks, media, index))
   const joined = new Set(nets.flatMap((net, n) => (net.ports.length > 1 ? [n] : [])))
   for (const { a, b } of carried)

@@ -24,15 +24,16 @@ export class PinMeter {
 
   constructor(private readonly hz: number) {}
 
-  /** The pin's level from cycle `now` on. */
-  set(high: boolean, now: number): void {
-    if (high === this.level) return
+  /** The pin's level from cycle `now` on; true when it just rose. */
+  set(high: boolean, now: number): boolean {
+    if (high === this.level) return false
     this.level = high
     this.edge = now
     if (high) {
       this.period = this.rose >= 0 ? now - this.rose : 0
       this.rose = now
     } else this.width = now - this.rose
+    return high
   }
 
   read(now: number): PinReading {

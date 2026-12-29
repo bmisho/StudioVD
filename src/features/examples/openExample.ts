@@ -12,6 +12,7 @@ import { leverTorque } from "./leverTorque"
 import { lightPath } from "./lightPath"
 import { limitSwitch } from "./limitSwitch"
 import { servoArm } from "./servoArm"
+import { turntable } from "./turntable"
 
 // Help › Examples (PLAN 13.5): each builds a new, unsaved project from scratch.
 
@@ -22,6 +23,7 @@ export const EXAMPLES = {
   lightPath: { name: "Light path blocked by a part", build: lightPath },
   servoArm: { name: "Servos move an arm", build: servoArm },
   arduinoKnob: { name: "An Arduino program turns a servo", build: arduinoKnob },
+  turntable: { name: "A stepper turns a turntable", build: turntable },
   guitarPedal: { name: "Guitar pedal", build: guitarPedal },
   floodAndDrain: { name: "Flood and drain (two Euroboxes)", build: floodAndDrain },
 } as const

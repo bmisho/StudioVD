@@ -115,8 +115,7 @@ servos turn their joints, gravity pulls on every part a joint holds, and what th
 run into comes back as torque and current in the Results. You can still drag parts, and change
 the circuit while it runs. A servo starts from the design pose as the middle of its travel, goes
 to the angle its pulse asks for and is pulled away when the load is more than its stall torque.
-Stepper motors hold their place but do not step yet; joints have no friction of their own, and a
-motor's rotor weighs nothing. Help › Examples › **Servos move an arm** shows it.
+Joints have no friction of their own, and a motor's rotor weighs nothing. Help › Examples › **Servos move an arm** shows it.
 
 **Your own Arduino program** runs on an Arduino Uno or Nano block, compiled, as the real board would
 run it. In the Arduino IDE choose Sketch › Export Compiled Binary; in StudioVD select the board and
@@ -131,6 +130,13 @@ work; an I²C or SPI module does not answer, and nothing can be typed into the
 serial port. The program sees the circuit once per step (8 ms with the power on), so anything quicker,
 such as an ultrasonic sensor's echo or an encoder turning fast, is missed. ESP32 and Pico boards keep
 their formulas. Help › Examples › **An Arduino program turns a servo** shows it.
+
+**Steppers** turn with the step pulses of a compiled program: wire the board's pins to the driver's
+STEP, DIR and EN, and all four coil ends to the motor. Set the driver's microsteps as its jumpers are,
+and switch on **Runs while EN is low** for an A4988 or DRV8825. Every step counts, also around a
+reversal. A load that needs more torque than the coil current gives makes the motor lose steps, and the
+Results say how many. Real steppers get weaker the faster they turn; that is not in here, so leave
+room at high speeds. Help › Examples › **A stepper turns a turntable** shows it.
 
 **Check motion** (Properties of a revolute or prismatic mate) takes that joint, and what gears,
 belts, racks and screws move with it, through a range in steps. It compares the parts' real

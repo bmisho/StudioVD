@@ -327,6 +327,10 @@ Further rules:
   Duties are measured over whole periods (`pinMeter.ts`), never over a step. Sample programs are our
   own C on avr-libc, compiled by hand (`samples/`): never commit a `.hex` holding the Arduino core
   (LGPL).
+- Steppers (Phase 26): steps pass between solves by the thousand, so they travel as counts with the
+  level DIR had (`firmware/steps.ts`) on hidden inputs the netlist adds (`#` in a signal's name:
+  never shown, `results.ts` drops them). A motor gets its driver's moves through `stepperLinks.ts`,
+  by which coil is on which; its angle is state, and it slips by four full steps at a time.
 - Bindings (Phase 13): 3D → solver goes through `core/bindings/sample.ts` at the poses drawn
   now (part objects in test mode); the solver's results come back as `simVisualStore` entries
   that each part's overlays read (glow, tint, arrows, labels, ghosts: overlays like the

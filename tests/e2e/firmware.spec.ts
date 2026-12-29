@@ -56,3 +56,23 @@ test("a compiled program reads the knob, turns the arm and speaks on its serial 
   const angle = async () => Math.abs(parseFloat((await reading.textContent()) ?? "0"))
   await expect.poll(angle, { timeout: 30_000 }).toBeGreaterThan(15)
 })
+
+test("a stepper turns the turntable with its program's steps (Phase 26)", async ({ page }) => {
+  test.setTimeout(120_000)
+  await waitForViewport(page)
+  await page.getByRole("menuitem", { name: "Help" }).click()
+  await page.getByRole("menuitem", { name: "Examples" }).click()
+  await page.getByRole("menuitem", { name: "A stepper turns a turntable" }).press("Enter")
+  const tree = page.getByRole("tree", { name: "Scene graph" })
+  await expect(tree.getByRole("treeitem", { name: /^Table/ })).toBeVisible({ timeout: 30_000 })
+  await tree
+    .getByRole("treeitem", { name: /^Revolute/ })
+    .first()
+    .click()
+  await page.getByRole("button", { name: "Power On" }).click()
+  const properties = page.getByRole("complementary", { name: "Properties" })
+  const reading = properties.getByText(/^-?[\d.]+°$/).first()
+  const angle = async () => Math.abs(parseFloat((await reading.textContent()) ?? "0"))
+  await expect.poll(angle, { timeout: 30_000, intervals: [50] }).toBeGreaterThan(90)
+  await page.screenshot({ path: test.info().outputPath("stepper.png") })
+})
